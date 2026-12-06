@@ -1,8 +1,10 @@
 ﻿using Amazon.S3;
+using Files.Application.Common.Contracts.Persistence;
 using Files.Infrastructure.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 namespace Files.Infrastructure.ServiceInstallers;
 
@@ -33,6 +35,8 @@ public static class S3ServiceCollectionExtensions
             s3Config);
 
         builder.Services.AddSingleton<IAmazonS3>(s3Client);
+        builder.Services.AddSingleton(Options.Create(options));
+        builder.Services.AddScoped<IStorageService, S3StorageService>();
 
         return builder;
     }
