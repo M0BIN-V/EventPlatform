@@ -1,7 +1,9 @@
 using Files.Application.Common.Contracts.Persistence;
+using Files.Application.Common.Contracts.Services;
 using Files.Infrastructure.Persistence;
 using Files.Infrastructure.Persistence.Repositories;
 using Files.Infrastructure.ServiceInstallers;
+using Files.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -20,7 +22,8 @@ public static class InfrastructureServiceInstaller
 
         builder.Services
             .AddScoped<IFilesRepository, FilesRepository>()
-            .AddScoped<IFilesUnitOfWork, FilesUnitOfWork>();
+            .AddScoped<IFilesUnitOfWork, FilesUnitOfWork>()
+            .AddSingleton<IOwnerService, ConfigurationOwnerService>();
 
         builder.AddS3Storage("event-platform-s3");
 
