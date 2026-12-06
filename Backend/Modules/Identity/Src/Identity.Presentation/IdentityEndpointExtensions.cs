@@ -9,7 +9,7 @@ namespace Identity.Presentation;
 
 public static class IdentityEndpointExtensions
 {
-    private static async Task<Results<Ok, BadRequest, ValidationProblem>> ConfirmEmail(
+    private static async Task<Results<Ok, BadRequest<EmailOrConfirmationTokenIsNotValidError>, ValidationProblem>> ConfirmEmail(
         [FromServices] ConfirmEmailHandler handler,
         [FromQuery] string email,
         [FromQuery] string token)
@@ -21,7 +21,7 @@ public static class IdentityEndpointExtensions
         return result switch
         {
             string => Ok(),
-            EmailOrConfirmationTokenIsNotValidError => BadRequest(),
+            EmailOrConfirmationTokenIsNotValidError error => BadRequest(error),
             List<ValidationFailure> f => f.ToValidationProblem()
         };
     }
