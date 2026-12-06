@@ -84,7 +84,7 @@ public static class IdentityEndpointExtensions
         return result switch
         {
             LogoutSuccessResponse r => Ok(r),
-            InvalidRefreshTokenError e => Unauthorized(),
+            InvalidRefreshTokenError => Unauthorized(),
             List<ValidationFailure> f => f.ToValidationProblem()
         };
     }

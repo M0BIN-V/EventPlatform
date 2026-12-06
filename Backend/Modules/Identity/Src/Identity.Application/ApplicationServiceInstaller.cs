@@ -21,11 +21,11 @@ public static class ApplicationServiceInstaller
         builder.Services.AddValidatorsFromAssembly(assembly);
 
         builder.Services.Configure<EmailConfirmationOptions>(
-            builder.Configuration.GetSection("EmailConfirmationOptions"));
+            builder.Configuration.GetSection("Auth:EmailConfirmationOptions"));
 
 
         builder.Services.Configure<RefreshTokenOptions>(
-            builder.Configuration.GetSection("RefreshToken"));
+            builder.Configuration.GetSection("Auth:RefreshToken"));
 
         return builder;
     }

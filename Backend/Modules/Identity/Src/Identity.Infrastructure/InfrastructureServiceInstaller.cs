@@ -50,7 +50,7 @@ public static class ApplicationServiceInstaller
             .AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
         // Configure options
-        builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+        builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Auth:Jwt"));
 
         builder.Services.AddScoped<IModuleInitializer, IdentityModuleInitializer>();
 
