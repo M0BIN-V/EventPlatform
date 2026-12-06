@@ -9,10 +9,10 @@ public static class DependencyInjection
     {
         services.Scan(scan => scan
             .FromAssemblies(assembly)
-            .AddClasses(classes => classes.AssignableTo(typeof(Handler<>)))
+            .AddClasses(classes => classes.AssignableTo(typeof(IHandler<>)))
             .AsSelf()
             .WithScopedLifetime()
-            .AddClasses(classes => classes.AssignableTo(typeof(Handler<,>)))
+            .AddClasses(classes => classes.AssignableTo(typeof(IHandler<,>)))
             .AsSelf()
             .WithScopedLifetime());
 

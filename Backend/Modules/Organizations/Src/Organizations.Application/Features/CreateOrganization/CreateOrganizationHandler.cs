@@ -11,9 +11,9 @@ public class CreateOrganizationHandler(
     IValidator<CreateOrganizationRequest> validator,
     ICurrentUser currentUser,
     IOrganizationUnitOfWork unitOfWork) :
-    Handler<CreateOrganizationRequest, CreateOrganizationResponse>
+    IHandler<CreateOrganizationRequest, CreateOrganizationResponse>
 {
-    public override async Task<CreateOrganizationResponse> HandleAsync(CreateOrganizationRequest request,
+    public async Task<CreateOrganizationResponse> HandleAsync(CreateOrganizationRequest request,
         CancellationToken ct = default)
     {
         var validationResult = await validator.ValidateAsync(request, ct);

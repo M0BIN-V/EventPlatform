@@ -19,9 +19,9 @@ public class LoginHandler(
     IOptions<RefreshTokenOptions> options,
     UserManager<User> userManager,
     IAccessTokenService accessTokenService) :
-    Handler<LoginRequest, LoginResponse>
+    IHandler<LoginRequest, LoginResponse>
 {
-    public override async Task<LoginResponse> HandleAsync(LoginRequest request, CancellationToken ct = default)
+    public async Task<LoginResponse> HandleAsync(LoginRequest request, CancellationToken ct = default)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)

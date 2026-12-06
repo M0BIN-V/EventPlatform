@@ -26,9 +26,9 @@ public class ChangeProfilePictureHandler(
     ICurrentUser currentUser,
     IOrganizationRepository orgRepo,
     IValidator<ChangeProfilePictureRequest> validator
-) : Handler<ChangeProfilePictureRequest, ChangeProfilePictureResponse>
+) : IHandler<ChangeProfilePictureRequest, ChangeProfilePictureResponse>
 {
-    public override async Task<ChangeProfilePictureResponse> HandleAsync(ChangeProfilePictureRequest request,
+    public async Task<ChangeProfilePictureResponse> HandleAsync(ChangeProfilePictureRequest request,
         CancellationToken ct = default)
     {
         var validationResult = validator.Validate(request);

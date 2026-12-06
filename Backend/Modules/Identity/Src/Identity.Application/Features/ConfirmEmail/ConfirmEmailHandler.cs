@@ -8,9 +8,9 @@ public union ConfirmEmailResponse(string, EmailOrConfirmationTokenIsNotValidErro
 public class ConfirmEmailHandler(
     IValidator<ConfirmEmailRequest> validator,
     UserManager<User> manager) :
-    Handler<ConfirmEmailRequest, ConfirmEmailResponse>
+    IHandler<ConfirmEmailRequest, ConfirmEmailResponse>
 {
-    public override async Task<ConfirmEmailResponse> HandleAsync(ConfirmEmailRequest request,
+    public async Task<ConfirmEmailResponse> HandleAsync(ConfirmEmailRequest request,
         CancellationToken ct = default)
     {
         var validationResult = await validator.ValidateAsync(request, ct);

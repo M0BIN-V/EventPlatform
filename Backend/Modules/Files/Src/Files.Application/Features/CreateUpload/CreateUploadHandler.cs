@@ -12,9 +12,9 @@ public class CreateUploadHandler(
     IFilesRepository repo,
     IFilesUnitOfWork unitOfWork,
     IOwnerService ownerService,
-    IValidator<CreateUploadRequest> validator) : Handler<CreateUploadRequest, CreateUploadResponse>
+    IValidator<CreateUploadRequest> validator) : IHandler<CreateUploadRequest, CreateUploadResponse>
 {
-    public override async Task<CreateUploadResponse> HandleAsync(CreateUploadRequest request,
+    public async Task<CreateUploadResponse> HandleAsync(CreateUploadRequest request,
         CancellationToken ct = default)
     {
         // validate request 

@@ -4,7 +4,7 @@ using Xunit;
 namespace Shared.UnitTests.Abstractions;
 
 public abstract class HandlerTest<THandler, TRequest, TResponse>
-    where THandler : Handler<TRequest, TResponse>
+    where THandler : IHandler<TRequest, TResponse>
     where TResponse : IUnion
 {
     protected abstract THandler Handler { get; }

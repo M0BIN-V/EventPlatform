@@ -15,9 +15,9 @@ public class RefreshHandler(
     UserManager<User> userManager,
     IAccessTokenService accessTokenService,
     IIdentityUnitOfWork uow) :
-    Handler<RefreshRequest, RefreshResponse>
+    IHandler<RefreshRequest, RefreshResponse>
 {
-    public override async Task<RefreshResponse> HandleAsync(
+    public async Task<RefreshResponse> HandleAsync(
         RefreshRequest request,
         CancellationToken ct = default)
     {

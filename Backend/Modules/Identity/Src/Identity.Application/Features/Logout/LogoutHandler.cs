@@ -12,9 +12,9 @@ public class LogoutHandler(
     IRefreshTokenManager refreshTokenManager,
     IValidator<LogoutRequest> validator,
     IIdentityUnitOfWork uow) :
-    Handler<LogoutRequest, LogoutResponse>
+    IHandler<LogoutRequest, LogoutResponse>
 {
-    public override async Task<LogoutResponse> HandleAsync(LogoutRequest request, CancellationToken ct = default)
+    public async Task<LogoutResponse> HandleAsync(LogoutRequest request, CancellationToken ct = default)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
 

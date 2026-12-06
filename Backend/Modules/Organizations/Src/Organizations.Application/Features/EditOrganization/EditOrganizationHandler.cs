@@ -10,9 +10,9 @@ public class EditOrganizationHandler(
     ICurrentUser currentUser,
     IOrganizationMemberRepository memberRepository,
     IOrganizationUnitOfWork unitOfWork) :
-    Handler<EditOrganizationRequest, EditOrganizationResponse>
+    IHandler<EditOrganizationRequest, EditOrganizationResponse>
 {
-    public override async Task<EditOrganizationResponse> HandleAsync(EditOrganizationRequest request,
+    public async Task<EditOrganizationResponse> HandleAsync(EditOrganizationRequest request,
         CancellationToken ct = default)
     {
         var validationResult = await validator.ValidateAsync(request, ct);

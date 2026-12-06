@@ -13,9 +13,9 @@ public class RegisterHandler(
     IValidator<RegisterRequest> validator,
     IOptions<EmailConfirmationOptions> options,
     UserManager<User> manager) :
-    Handler<RegisterRequest, RegisterResponse>
+    IHandler<RegisterRequest, RegisterResponse>
 {
-    public override async Task<RegisterResponse> HandleAsync(RegisterRequest request, CancellationToken ct = default)
+    public async Task<RegisterResponse> HandleAsync(RegisterRequest request, CancellationToken ct = default)
     {
         var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid) return validationResult.Errors;
