@@ -9,7 +9,7 @@ public class AuthInstaller : IServiceInstaller
 {
     public void Install(IHostApplicationBuilder builder)
     {
-        var jwt = builder.Configuration.GetSection("Jwt");
+        var jwt = builder.Configuration.GetSection("Auth:Jwt");
 
         builder.Services.AddAuthorization();
 
@@ -27,7 +27,7 @@ public class AuthInstaller : IServiceInstaller
             ValidIssuer = issuer,
             ValidAudience = audience,
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(key ?? throw new NullReferenceException("Jwt:Key configuration is missing")))
+                Encoding.UTF8.GetBytes(key ?? throw new NullReferenceException("Auth:Jwt:Key configuration is missing")))
         };
 
         builder.Services
