@@ -1,6 +1,5 @@
 using System.Data.Common;
 using BuildingBlocks.Infrastructure;
-using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Identity.Infrastructure.Persistence.DbContext;
 using MailKit.Security;
@@ -11,6 +10,7 @@ using Npgsql;
 using Organizations.Infrastructure.Persistence.DbContext;
 using Respawn;
 using Shared.IntegrationTests.Extensions;
+using Shared.IntegrationTests.Helpers.ContainerHelpers;
 using Testcontainers.PostgreSql;
 using Wolverine.Tracking;
 
@@ -18,16 +18,9 @@ namespace Shared.IntegrationTests.Fixtures;
 
 public class IntegrationTestFixture : IAsyncLifetime
 {
-    private readonly IContainer _mailpit = new ContainerBuilder("axllent/mailpit:latest")
-        .WithPortBinding(1025, true) // SMTP
-        .WithPortBinding(8025, true) // Web UI
-        .Build();
-
-    private readonly PostgreSqlContainer _postgresContainer = new PostgreSqlBuilder("postgres:18.3")
-        .WithDatabase("event-platform-db")
-        .WithUsername("postgres")
-        .WithPassword("postgres")
-        .Build();
+    private readonly IContainer _mailpit = MailpitHelper.Build();
+    private readonly PostgreSqlContainer _postgresContainer = PostgresHelper.Build();
+    private readonly IContainer _seaweedContainer = SeaweedHelper.Build();
 
     private DbConnection _connection = null!;
     private Respawner _respawner = null!;
@@ -36,10 +29,12 @@ public class IntegrationTestFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await _postgresContainer.StartAsync();
-
         var dbConnectionString = _postgresContainer.GetConnectionString();
 
+        await _seaweedContainer.StartAsync();
+
         await _mailpit.StartAsync();
+
         var emailOptions = new EmailOptions
         {
             SmtpServer = _mailpit.Hostname,
@@ -51,10 +46,13 @@ public class IntegrationTestFixture : IAsyncLifetime
             Security = SecureSocketOptions.Auto
         };
 
-        WebApiFactory = new WebApiFactory(dbConnectionString, emailOptions);
+        WebApiFactory = new WebApiFactory(
+            dbConnectionString,
+            emailOptions,
+            SeaweedHelper.GetConnectionString(_seaweedContainer));
 
 
-        // Migrations 
+        // Apply Migrations 
         var identityDbOptions = DbHelpers.ConfigureOptions<EfIdentityDbContext>(dbConnectionString);
         await using var identityDb = new EfIdentityDbContext(identityDbOptions);
         await identityDb.Database.MigrateAsync();
@@ -64,10 +62,9 @@ public class IntegrationTestFixture : IAsyncLifetime
         await organization.Database.MigrateAsync();
 
 
+        // Initialize Respawner
         _connection = new NpgsqlConnection(dbConnectionString);
-
         await _connection.OpenAsync();
-
         _respawner = await Respawner.CreateAsync(_connection, new RespawnerOptions
         {
             DbAdapter = DbAdapter.Postgres
@@ -82,9 +79,10 @@ public class IntegrationTestFixture : IAsyncLifetime
 
         await _mailpit.StopAsync();
 
+        await _seaweedContainer.StopAsync();
+
         await _postgresContainer.StopAsync();
     }
-
 
     public async Task<ITrackedSession> TrackWolverineAsync(Func<Task> action)
     {

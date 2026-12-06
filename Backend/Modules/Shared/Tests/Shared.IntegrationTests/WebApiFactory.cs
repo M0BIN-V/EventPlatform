@@ -6,11 +6,13 @@ using Notification.Infrastructure.Options;
 
 namespace Shared.IntegrationTests;
 
-public class WebApiFactory(string databaseConnectionString, EmailOptions emailOptions) : WebApplicationFactory<Program>
+public class WebApiFactory(string databaseConnectionString, EmailOptions emailOptions, string s3ConnectionString)
+    : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         Environment.SetEnvironmentVariable("ConnectionStrings:event-platform-db", databaseConnectionString);
+        Environment.SetEnvironmentVariable("ConnectionStrings:event-platform-s3", s3ConnectionString);
         builder.ConfigureServices(s => s.AddSingleton(Options.Create(emailOptions)));
     }
 }
