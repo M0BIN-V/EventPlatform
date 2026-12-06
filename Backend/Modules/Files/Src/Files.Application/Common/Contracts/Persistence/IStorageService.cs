@@ -5,7 +5,7 @@ public interface IStorageService
     public Task<UploadTarget> CreateUploadTargetAsync(string key,
         string contentType,
         long contentLength,
-        TimeSpan expiration);
+        DateTimeOffset expiresAtUtc);
 }
 
 public sealed record UploadTarget(

@@ -21,7 +21,7 @@ public static class InfrastructureServiceInstaller
                 .MigrationsHistoryTable("__EFMigrationsHistory", EfFilesDbContext.Schema)));
 
         builder.Services
-            .AddScoped<IFilesRepository, FilesRepository>()
+            .AddScoped<IStoredFilesRepository, StoredFilesRepository>()
             .AddScoped<IFilesUnitOfWork, FilesUnitOfWork>()
             .AddSingleton<IOwnerService, ConfigurationOwnerService>();
 

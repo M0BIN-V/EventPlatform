@@ -1,11 +1,15 @@
+using Files.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Files.Infrastructure.Persistence.EntityConfigurations;
 
-public class FileConfig : IEntityTypeConfiguration<File>
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+public class FileConfig : IEntityTypeConfiguration<StoredFile>
 {
-    public void Configure(EntityTypeBuilder<File> builder)
+    public void Configure(EntityTypeBuilder<StoredFile> builder)
     {
         builder.HasKey(x => x.Id);
 
@@ -24,11 +28,15 @@ public class FileConfig : IEntityTypeConfiguration<File>
             .IsRequired()
             .HasMaxLength(256);
 
-        builder.Property(x => x.PurposeId)
+        builder.Property(x => x.Purpose)
             .IsRequired()
             .HasMaxLength(256);
 
-        builder.Property(x => x.Size)
+        builder.Property(x => x.OwnerType)
+            .IsRequired()
+            .HasMaxLength(256);
+
+        builder.Property(x => x.SizeBytes)
             .HasColumnType("bigint");
 
         builder.Property(x => x.Status)

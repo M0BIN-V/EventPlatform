@@ -7,6 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\..\Files\Src\Files.Contracts\Files.Contracts.csproj" />
         <ProjectReference Include="..\..\..\Shared\BuildingBlocks\BuildingBlocks.csproj"/>
         <ProjectReference Include="..\Organizations.Domain\Organizations.Domain.csproj"/>
     </ItemGroup>

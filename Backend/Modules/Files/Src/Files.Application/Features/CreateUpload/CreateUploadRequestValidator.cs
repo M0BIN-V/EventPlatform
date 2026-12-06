@@ -11,7 +11,7 @@ public class CreateUploadRequestValidator : AbstractValidator<CreateUploadReques
             .NotNull()
             .MaximumLength(256);
 
-        RuleFor(r => r.PurposeId)
+        RuleFor(r => r.Purpose)
             .NotEmpty()
             .NotNull()
             .MaximumLength(256);

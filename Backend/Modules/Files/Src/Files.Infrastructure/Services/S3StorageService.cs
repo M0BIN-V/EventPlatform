@@ -13,7 +13,7 @@ public class S3StorageService(
     public async Task<UploadTarget> CreateUploadTargetAsync(string key,
         string contentType,
         long contentLength,
-        TimeSpan expiration)
+        DateTimeOffset expiresAtUtc)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentException.ThrowIfNullOrWhiteSpace(contentType);
@@ -24,7 +24,7 @@ public class S3StorageService(
             BucketName = options.Value.Bucket,
             Key = key,
             Verb = HttpVerb.PUT,
-            Expires = timeProvider.GetUtcNow().Add(expiration).DateTime,
+            Expires = expiresAtUtc.DateTime,
             ContentType = contentType,
             Headers =
             {

@@ -1,10 +1,12 @@
 using BuildingBlocks.Application.Contracts;
+using Files.Contracts.Errors;
+using Files.Contracts.Features.CreateUpload;
 using Organizations.Application.Common.Contracts.Persistence;
 using Organizations.Application.Common.Validators;
 
 namespace Organizations.Application.Features.ChangeProfilePicture;
 
-public record ChangeProfilePictureRequest(string Slug);
+public record ChangeProfilePictureRequest(string Slug, string FileName, string ContentType, long Size);
 
 public class ChangeProfilePictureRequestValidator : AbstractValidator<ChangeProfilePictureRequest>
 {
@@ -14,6 +16,17 @@ public class ChangeProfilePictureRequestValidator : AbstractValidator<ChangeProf
             .NotNull()
             .NotEmpty()
             .IsOrganizationSlug();
+
+        RuleFor(x => x.FileName)
+            .NotNull()
+            .NotEmpty();
+
+        RuleFor(x => x.ContentType)
+            .NotNull()
+            .NotEmpty();
+
+        RuleFor(x => x.Size)
+            .GreaterThan(0);
     }
 }
 
@@ -23,6 +36,7 @@ public union ChangeProfilePictureResponse(
     OrganizationNotFoundError);
 
 public class ChangeProfilePictureHandler(
+    IHandler<CreateUploadRequest, CreateUploadResponse> fileUploadHandler,
     ICurrentUser currentUser,
     IOrganizationRepository orgRepo,
     IValidator<ChangeProfilePictureRequest> validator
@@ -31,13 +45,25 @@ public class ChangeProfilePictureHandler(
     public async Task<ChangeProfilePictureResponse> HandleAsync(ChangeProfilePictureRequest request,
         CancellationToken ct = default)
     {
-        var validationResult = validator.Validate(request);
+        var validationResult = await validator.ValidateAsync(request, ct);
         if (!validationResult.IsValid) return validationResult.Errors;
 
         var org = await orgRepo.GetBySlugAsync(request.Slug, ct);
         if (org is null) return new OrganizationNotFoundError(request.Slug);
 
         if (org.CreatorUserId != currentUser.Id) return new OrganizationUnauthorizedError();
+
+        var fileUploadRequest = new CreateUploadRequest(
+            "organization",
+            org.Id.ToString(),
+            "profile-picture",
+            request.FileName,
+            request.ContentType,
+            request.Size);
+
+        var createUploadResult = await fileUploadHandler.HandleAsync(fileUploadRequest, ct);
+
+        
 
         throw new NotImplementedException();
     }

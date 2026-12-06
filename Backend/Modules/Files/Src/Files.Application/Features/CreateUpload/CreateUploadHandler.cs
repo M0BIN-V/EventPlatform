@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Contracts;
 using Files.Application.Common.Contracts.Services;
 using Files.Contracts.Errors;
 using Files.Contracts.Features.CreateUpload;
@@ -9,7 +10,8 @@ namespace Files.Application.Features.CreateUpload;
 public class CreateUploadHandler(
     TimeProvider timeProvider,
     IStorageService storage,
-    IFilesRepository repo,
+    ICurrentUser currentUser,
+    IUploadSessionsRepository repo,
     IFilesUnitOfWork unitOfWork,
     IOwnerService ownerService,
     IValidator<CreateUploadRequest> validator) : IHandler<CreateUploadRequest, CreateUploadResponse>
@@ -26,36 +28,44 @@ public class CreateUploadHandler(
         if (owner is null) return new InvalidOwnerError();
 
         // validate purpose 
-        var purpose = owner.Purposes.SingleOrDefault(p => p.Id == request.PurposeId);
+        var purpose = owner.Purposes.SingleOrDefault(p => p.Id == request.Purpose);
         if (purpose is null) return new InvalidPurposeError();
 
         // validate validation policies 
         var policyErrors = ValidatePolicies(purpose.Policy, request);
         if (policyErrors.Count != 0) return policyErrors;
 
-        var file = new File
+        var fileId = Guid.CreateVersion7();
+        var uploadSession = new UploadSession
         {
             Id = Guid.CreateVersion7(),
-            ObjectKey = Guid.CreateVersion7().ToString(),
-            ContentType = request.ContentType,
-            FileName = request.FileName,
-            Size = request.Size,
-            IsPrivate = purpose.Policy.IsPrivate,
+            FileId = fileId,
+            Purpose = request.Purpose,
             OwnerId = request.OwnerId,
-            PurposeId = request.PurposeId,
+            OwnerType = request.OwnerType,
+            DeclaredContentType = request.ContentType,
+            DeclaredSizeBytes = request.Size,
+            IncomingKey = $"incoming/{fileId}",
             Status = FileStatus.Pending,
+            RejectionReason = null,
             CreatedAt = timeProvider.GetUtcNow(),
-            UploadedAt = default,
-            ReadyAt = null
+            CreatedByUserId = currentUser.Id,
+            
+            // TODO : Read from configuration
+            ExpiresAt = timeProvider.GetUtcNow().AddMinutes(5)
         };
 
-        var target = await storage.CreateUploadTargetAsync(file.ObjectKey, file.ContentType, file.Size,
-            TimeSpan.FromMinutes(5));
+        var target = await storage.CreateUploadTargetAsync(
+            uploadSession.IncomingKey,
+            uploadSession.DeclaredContentType,
+            uploadSession.DeclaredSizeBytes,
+            uploadSession.ExpiresAt);
 
-        await repo.AddAsync(file, ct);
+        await repo.AddAsync(uploadSession, ct);
         await unitOfWork.SaveChangesAsync(ct);
 
-        return new SuccessCreateUploadResponse(file.Id, target.Url, target.ExpiresAtUtc, target.RequiredHeaders);
+        return new SuccessCreateUploadResponse(uploadSession.Id, target.Url, target.ExpiresAtUtc,
+            target.RequiredHeaders);
     }
 
     private static List<PolicyValidationError> ValidatePolicies(FilePolicy policy, CreateUploadRequest request)
@@ -67,7 +77,6 @@ public class CreateUploadHandler(
 
         if (!policy.ValidContentTypes.Contains(request.ContentType))
             errors.Add(new PolicyValidationError("The file content type is not allowed."));
-
 
         return errors;
     }
