@@ -7,11 +7,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="DiServiceInstaller" Version="2.1.0"/>
-        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0"/>
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0"/>
-        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15"/>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.15">
+        <PackageReference Include="DiServiceInstaller" Version="2.1.0" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.0">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
@@ -19,10 +19,10 @@
         <!--            <PrivateAssets>all</PrivateAssets>-->
         <!--            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>-->
         <!--        </PackageReference>-->
-        <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
-        <PackageReference Include="WolverineFx.EntityFrameworkCore" Version="6.64.0" />
-        <PackageReference Include="WolverineFx.Postgresql" Version="6.64.0" />
-        <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.64.0" />
+        <PackageReference Include="Scalar.AspNetCore" Version="3.4.3" />
+        <PackageReference Include="WolverineFx.EntityFrameworkCore" Version="6.67.1" />
+        <PackageReference Include="WolverineFx.Postgresql" Version="6.67.1" />
+        <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.67.1" />
     </ItemGroup>
 
     <!--    <PropertyGroup>-->
@@ -31,14 +31,14 @@
     <!--    </PropertyGroup>-->
 
     <ItemGroup>
-        <ProjectReference Include="..\..\ServiceDefaults\ServiceDefaults.csproj"/>
+        <ProjectReference Include="..\..\ServiceDefaults\ServiceDefaults.csproj" />
         <ProjectReference Include="..\Modules\Files\Src\Files.Presentation\Files.Presentation.csproj" />
-        <ProjectReference Include="..\Modules\Identity\Src\Identity.Infrastructure\Identity.Infrastructure.csproj"/>
-        <ProjectReference Include="..\Modules\Identity\Src\Identity.Presentation\Identity.Presentation.csproj"/>
-        <ProjectReference Include="..\Modules\Notification\Src\Notification.Application\Notification.Application.csproj"/>
-        <ProjectReference Include="..\Modules\Notification\Src\Notification.Infrastructure\Notification.Infrastructure.csproj"/>
-        <ProjectReference Include="..\Modules\Organizations\Src\Organizations.Infrastructure\Organizations.Infrastructure.csproj"/>
-        <ProjectReference Include="..\Modules\Organizations\Src\Organizations.Presentation\Organizations.Presentation.csproj"/>
+        <ProjectReference Include="..\Modules\Identity\Src\Identity.Infrastructure\Identity.Infrastructure.csproj" />
+        <ProjectReference Include="..\Modules\Identity\Src\Identity.Presentation\Identity.Presentation.csproj" />
+        <ProjectReference Include="..\Modules\Notification\Src\Notification.Application\Notification.Application.csproj" />
+        <ProjectReference Include="..\Modules\Notification\Src\Notification.Infrastructure\Notification.Infrastructure.csproj" />
+        <ProjectReference Include="..\Modules\Organizations\Src\Organizations.Infrastructure\Organizations.Infrastructure.csproj" />
+        <ProjectReference Include="..\Modules\Organizations\Src\Organizations.Presentation\Organizations.Presentation.csproj" />
     </ItemGroup>
 
 </Project>

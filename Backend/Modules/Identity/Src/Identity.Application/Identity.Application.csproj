@@ -7,13 +7,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0"/>
-        <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.23.0"/>
+        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+        <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.25.0" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\Identity.Contracts\Identity.Contracts.csproj" />
-        <ProjectReference Include="..\Identity.Domain\Identity.Domain.csproj"/>
+        <ProjectReference Include="..\Identity.Domain\Identity.Domain.csproj" />
     </ItemGroup>
 
 </Project>
