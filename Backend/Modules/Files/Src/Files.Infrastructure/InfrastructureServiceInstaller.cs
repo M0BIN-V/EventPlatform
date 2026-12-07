@@ -17,6 +17,7 @@ public static class InfrastructureServiceInstaller
         builder.AddModuleDbContext<EfFilesDbContext>();
 
         builder.Services
+            .AddScoped<IUploadSessionsRepository, UploadSessionsRepository>()
             .AddScoped<IStoredFilesRepository, StoredFilesRepository>()
             .AddScoped<IFilesUnitOfWork, FilesUnitOfWork>()
             .AddSingleton<IOwnerService, ConfigurationOwnerService>();

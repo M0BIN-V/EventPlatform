@@ -15,11 +15,11 @@ public static class EfCoreExtensions
             .ApplyConfigurationsFromAssembly(moduleAssembly);
     }
 
-    public static DbContextOptionsBuilder SetupModuleDbContext<TDbContext>(
+    public static void SetupModuleDbContext<TDbContext>(
         this DbContextOptionsBuilder options)
         where TDbContext : DbContext, IModuleDbContext
     {
-        return options.UseCamelCaseNamingConvention()
+        options.UseCamelCaseNamingConvention()
             .UseNpgsql(npgOpt => npgOpt
                 .MigrationsHistoryTable("__EFMigrationsHistory", TDbContext.SchemaName));
     }
