@@ -1,9 +1,11 @@
+using Aspire.Hosting.Dotnet;
+
 namespace AppHost.Extensions;
 
 public static class MailPitExtensions
 {
-    public static IResourceBuilder<ProjectResource> ConfigureMailSettings(
-        this IResourceBuilder<ProjectResource> api,
+    public static IResourceBuilder<DotnetProjectResource> ConfigureMailSettings(
+        this IResourceBuilder<DotnetProjectResource> api,
         IResourceBuilder<MailPitContainerResource> mailpit)
     {
         return api.WithEnvironment(context =>

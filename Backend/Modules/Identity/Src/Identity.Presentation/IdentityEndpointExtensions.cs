@@ -9,10 +9,11 @@ namespace Identity.Presentation;
 
 public static class IdentityEndpointExtensions
 {
-    private static async Task<Results<Ok, BadRequest<EmailOrConfirmationTokenIsNotValidError>, ValidationProblem>> ConfirmEmail(
-        [FromServices] ConfirmEmailHandler handler,
-        [FromQuery] string email,
-        [FromQuery] string token)
+    private static async Task<Results<Ok, BadRequest<EmailOrConfirmationTokenIsNotValidError>, ValidationProblem>>
+        ConfirmEmail(
+            [FromServices] IHandler<ConfirmEmailRequest, ConfirmEmailResponse> handler,
+            [FromQuery] string email,
+            [FromQuery] string token)
     {
         var request = new ConfirmEmailRequest(email, token);
 
@@ -27,7 +28,7 @@ public static class IdentityEndpointExtensions
     }
 
     private static async Task<Results<Created, Conflict<UserAlreadyExistsError>, ValidationProblem>> Register(
-        [FromServices] RegisterHandler handler,
+        [FromServices] IHandler<RegisterRequest, RegisterResponse> handler,
         [FromBody] RegisterRequest request)
     {
         var result = await handler.HandleAsync(request);
@@ -46,7 +47,7 @@ public static class IdentityEndpointExtensions
         NotFound<UserNotFoundError>,
         IResult,
         ValidationProblem>> Login(
-        [FromServices] LoginHandler handler,
+        [FromServices] IHandler<LoginRequest, LoginResponse> handler,
         [FromBody] LoginRequest request)
     {
         var result = await handler.HandleAsync(request);
@@ -62,7 +63,7 @@ public static class IdentityEndpointExtensions
     }
 
     private static async Task<Results<Ok<RefreshTokenResponse>, UnauthorizedHttpResult, ValidationProblem>> Refresh(
-        [FromServices] RefreshHandler handler,
+        [FromServices] IHandler<RefreshRequest, RefreshResponse> handler,
         [FromBody] RefreshRequest request)
     {
         var result = await handler.HandleAsync(request);
@@ -76,7 +77,7 @@ public static class IdentityEndpointExtensions
     }
 
     private static async Task<Results<Ok<LogoutSuccessResponse>, UnauthorizedHttpResult, ValidationProblem>> Logout(
-        [FromServices] LogoutHandler handler,
+        [FromServices] IHandler<LogoutRequest, LogoutResponse> handler,
         [FromBody] LogoutRequest request)
     {
         var result = await handler.HandleAsync(request);

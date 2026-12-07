@@ -15,7 +15,7 @@ public class EfIdentityDbContext(DbContextOptions<EfIdentityDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.ConfigureDefaults(SchemaName, typeof(EfIdentityDbContext).Assembly);
         base.OnModelCreating(modelBuilder);
+        modelBuilder.ConfigureDefaults(SchemaName, typeof(EfIdentityDbContext).Assembly);
     }
 }

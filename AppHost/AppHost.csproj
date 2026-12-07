@@ -1,17 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
-
-    <ItemGroup>
-        <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1" />
-        <PackageReference Include="Aspire.Hosting.EntityFrameworkCore" Version="17.0.1-preview.1.26602.2" />
-        <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
-        <PackageReference Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="17.0.0" />
-        <PackageReference Include="JasperFx.Aspire" Version="3.21.2" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <ProjectReference Include="..\Backend\WebApi\WebApi.csproj" />
-        <ProjectReference Include="..\Client\WebApp\WebApp.csproj" />
-    </ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
@@ -21,4 +8,13 @@
         <UserSecretsId>df0ee0c9-c6ff-4a6a-992f-d1e7aa7af72b</UserSecretsId>
     </PropertyGroup>
 
+    <ItemGroup>
+        <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1"/>
+        <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1"/>
+        <PackageReference Include="Aspire.Hosting.EntityFrameworkCore" Version="17.0.1-preview.1.26602.2"/>
+        <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.1"/>
+        <PackageReference Include="AWSSDK.S3" Version="4.1.4" />
+        <PackageReference Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="17.0.0"/>
+        <PackageReference Include="JasperFx.Aspire" Version="3.22.0" />
+    </ItemGroup>
 </Project>

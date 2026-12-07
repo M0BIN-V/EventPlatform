@@ -1,7 +1,6 @@
 using AppHost.Extensions;
 using AppHost.SeaweedFs;
 using JasperFx.Aspire;
-using Projects;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -18,40 +17,44 @@ var database = postgres.AddDatabase("event-platform-db");
 var mailpit = builder.AddMailPit("event-platform-mailpit")
     .WithLifetime(ContainerLifetime.Persistent);
 
+
+var s3AdminPass = builder.AddParameter("s3-adminPass", "admin");
+var s3AdminUser = builder.AddParameter("s3-adminUser", "admin");
 var s3 = builder.AddSeaweedFs("event-platform-s3")
-    .WithLifetime(ContainerLifetime.Persistent)
-    .WithDataVolume("seaweedfs-data")
-    .WithSeaweedAdmin();
+    .WithDataVolume()
+    .WithSeaweedAdmin(a =>
+        a.WithDataVolume().WithPassword(s3AdminPass).WithUserName(s3AdminUser));
 
-
-//var rustFs = builder.AddRustFs("object-storage");
-
+var s3Bucket = s3.AddBucket("event-platform-bucket");
 
 var api = builder
-    .AddProject<WebApi>("event-platform-api")
+    .AddDotnetProject("event-platform-api", "../Backend/WebApi/WebApi.csproj")
     .WithJasperFxCommands(opts => { opts.IncludeMutatingCommands = true; })
-    .WithReference(database)
-    .WaitFor(database)
-    .WithReference(mailpit)
-    .WaitFor(mailpit)
-    .ConfigureMailSettings(mailpit)
-    .WaitFor(s3)
-    .WithReference(s3);
+    .WithHttpHealthCheck("/health")
+    .WithReference(database).WaitFor(database)
+    .WithReference(mailpit).WaitFor(mailpit)
+    .ConfigureMailSettings(mailpit).WaitFor(s3)
+    .WithReference(s3).WaitFor(s3)
+    .WaitFor(s3Bucket);
 
-
-api
-    .AddEFMigrations("identity-module-migrations", "Identity.Infrastructure.Persistence.DbContext.EfIdentityDbContext")
+var identityMigration = api
+    .AddEFMigrations("identity-module-migrations",
+        "Identity.Infrastructure.Persistence.DbContext.EfIdentityDbContext")
     .RunDatabaseUpdateOnStart()
-    .WaitFor(database)
+    .WithReference(database).WaitFor(database)
     .WaitFor(mailpit);
 
-api
+
+var organizationMigration = api
     .AddEFMigrations(
         "organization-module-migrations",
         "Organizations.Infrastructure.Persistence.DbContext.EfOrganizationDbContext")
     .RunDatabaseUpdateOnStart()
-    .WaitFor(database)
+    .WithReference(database).WaitFor(database)
     .WaitFor(mailpit);
+
+api.WaitForCompletion(identityMigration)
+    .WaitForCompletion(organizationMigration);
 
 
 builder.Build().Run();

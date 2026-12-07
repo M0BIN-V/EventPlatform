@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using BuildingBlocks.Application;
 using FluentValidation.Results;
+using Organizations.Application.Features.ChangeProfilePicture;
 using Organizations.Application.Features.CreateOrganization;
 using Organizations.Application.Features.EditOrganization;
 using ApplicationEditOrganizationRequest = Organizations.Application.Features.EditOrganization.EditOrganizationRequest;
@@ -13,7 +15,7 @@ public static class OrganizationEndpointExtensions
             ValidationProblem,
             Conflict<OrganizationSlugAlreadyExistsError>>>
         CreateOrganization(
-            [FromServices] CreateOrganizationHandler handler,
+            [FromServices] IHandler<CreateOrganizationRequest, CreateOrganizationResponse> handler,
             [FromBody] CreateOrganizationRequest requestBody,
             ClaimsPrincipal user)
     {
@@ -37,7 +39,7 @@ public static class OrganizationEndpointExtensions
             ForbidHttpResult,
             Conflict<OrganizationSlugAlreadyExistsError>>>
         EditOrganization(
-            [FromServices] EditOrganizationHandler handler,
+            [FromServices] IHandler<ApplicationEditOrganizationRequest, EditOrganizationResponse> handler,
             [FromRoute] string slug,
             [FromBody] EditOrganizationRequest requestBody,
             ClaimsPrincipal user)

@@ -1,5 +1,6 @@
 // Global using directives
 
+global using BuildingBlocks.Application;
 global using BuildingBlocks.Presentation.Extensions;
 global using FluentValidation.Results;
 global using Identity.Application.Common.Errors;

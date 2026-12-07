@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Identity.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(EfIdentityDbContext))]
-[Migration("20261207151950_Initial")]
-partial class _20261207151950_Initial
+[Migration("20261207180940_Initial")]
+partial class _20261207180940_Initial
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)

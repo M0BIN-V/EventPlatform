@@ -23,7 +23,7 @@ public class S3ConnectionOptions
             Endpoint = GetRequired(builder, "Endpoint"),
             AccessKey = GetRequired(builder, "AccessKey"),
             SecretKey = GetRequired(builder, "SecretKey"),
-            Bucket = "App"
+            Bucket = "event-platform-bucket"
         };
     }
 
@@ -31,7 +31,7 @@ public class S3ConnectionOptions
     {
         if (!builder.TryGetValue(key, out var value) ||
             string.IsNullOrWhiteSpace(value.ToString()))
-            throw new InvalidOperationException($"RustFS connection string is missing required key '{key}'.");
+            throw new InvalidOperationException($"S3 connection string is missing required key '{key}'.");
 
         return value.ToString()!;
     }

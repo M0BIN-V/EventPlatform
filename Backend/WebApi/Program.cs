@@ -14,6 +14,7 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment() || ProcessHelper.IsOpenApiGeneration())
 {
+    app.UseDeveloperExceptionPage();
     app.MapOpenApi();
     app.MapScalarApiReference(options => options.Theme = ScalarTheme.BluePlanet);
 }
