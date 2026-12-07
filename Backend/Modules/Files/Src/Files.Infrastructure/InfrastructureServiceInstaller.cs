@@ -1,10 +1,10 @@
+using BuildingBlocks.Infrastructure.Extensions;
 using Files.Application.Common.Contracts.Persistence;
 using Files.Application.Common.Contracts.Services;
 using Files.Infrastructure.Persistence;
 using Files.Infrastructure.Persistence.Repositories;
 using Files.Infrastructure.ServiceInstallers;
 using Files.Infrastructure.Services;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -14,11 +14,7 @@ public static class InfrastructureServiceInstaller
 {
     public static IHostApplicationBuilder AddFilesModuleInfrastructure(this IHostApplicationBuilder builder)
     {
-        builder.AddNpgsqlDbContext<EfFilesDbContext>(
-            "event-platform-db",
-            null,
-            dbContextOpt => dbContextOpt.UseNpgsql(npgOpt => npgOpt
-                .MigrationsHistoryTable("__EFMigrationsHistory", EfFilesDbContext.Schema)));
+        builder.AddModuleDbContext<EfFilesDbContext>();
 
         builder.Services
             .AddScoped<IStoredFilesRepository, StoredFilesRepository>()

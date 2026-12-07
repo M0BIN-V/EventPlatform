@@ -1,4 +1,5 @@
 using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Extensions;
 using Identity.Application.Common.Contracts.Persistence;
 using Identity.Application.Common.Contracts.Services;
 using Identity.Domain.Entities;
@@ -7,7 +8,6 @@ using Identity.Infrastructure.Persistence.DbContext;
 using Identity.Infrastructure.Persistence.Repositories;
 using Identity.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -17,11 +17,7 @@ public static class ApplicationServiceInstaller
 {
     public static IHostApplicationBuilder AddIdentityModuleInfrastructure(this IHostApplicationBuilder builder)
     {
-        builder.AddNpgsqlDbContext<EfIdentityDbContext>(
-            "event-platform-db",
-            null,
-            dbContextOpt => dbContextOpt.UseNpgsql(npgOpt => npgOpt
-                .MigrationsHistoryTable("__EFMigrationsHistory", EfIdentityDbContext.Schema)));
+        builder.AddModuleDbContext<EfIdentityDbContext>();
 
         builder.Services.AddIdentityCore<User>(options =>
             {
@@ -31,14 +27,6 @@ public static class ApplicationServiceInstaller
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<EfIdentityDbContext>()
             .AddDefaultTokenProviders();
-
-        // builder.Services.AddIdentity<User, IdentityRole>(options =>
-        //     {
-        //         options.User.RequireUniqueEmail = true;
-        //         options.SignIn.RequireConfirmedEmail = true;
-        //     })
-        //     .AddEntityFrameworkStores<EfIdentityDbContext>()
-        //     .AddDefaultTokenProviders();
 
         // Register services
         builder.Services.AddScoped<IAccessTokenService, AccessTokenService>()

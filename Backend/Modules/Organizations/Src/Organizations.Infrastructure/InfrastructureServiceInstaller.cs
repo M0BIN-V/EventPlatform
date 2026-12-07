@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+using BuildingBlocks.Infrastructure.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Organizations.Infrastructure.Persistence;
@@ -10,11 +10,7 @@ public static class InfrastructureServiceInstaller
 {
     public static IHostApplicationBuilder AddOrganizationModuleInfrastructure(this IHostApplicationBuilder builder)
     {
-        builder.AddNpgsqlDbContext<EfOrganizationDbContext>(
-            "event-platform-db",
-            null,
-            dbContextOpt => dbContextOpt.UseNpgsql(npgOpt => npgOpt
-                .MigrationsHistoryTable("__EFMigrationsHistory", EfOrganizationDbContext.Schema)));
+        builder.AddModuleDbContext<EfOrganizationDbContext>();
 
         // Register repositories and unit of work
         builder.Services
