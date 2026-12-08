@@ -5,5 +5,5 @@ namespace Files.Application.Common.Contracts.Services;
 public interface IOwnerService
 {
     public IEnumerable<Owner> GetOwners();
-    public Owner? GetOwner(string ownerId);
+    public Owner? GetOwner(string ownerType);
 }

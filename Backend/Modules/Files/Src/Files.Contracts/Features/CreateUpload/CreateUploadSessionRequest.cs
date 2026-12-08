@@ -1,9 +1,8 @@
 namespace Files.Contracts.Features.CreateUpload;
 
-public record CreateUploadRequest(
+public record CreateUploadSessionRequest(
     string OwnerType,
     string OwnerId,
     string Purpose,
-    string FileName,
     string ContentType,
     long Size);

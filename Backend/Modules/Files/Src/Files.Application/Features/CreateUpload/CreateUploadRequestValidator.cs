@@ -1,8 +1,8 @@
-using FluentValidation;
+using Files.Contracts.Features.CreateUpload;
 
-namespace Files.Contracts.Features.CreateUpload;
+namespace Files.Application.Features.CreateUpload;
 
-public class CreateUploadRequestValidator : AbstractValidator<CreateUploadRequest>
+public class CreateUploadRequestValidator : AbstractValidator<CreateUploadSessionRequest>
 {
     public CreateUploadRequestValidator()
     {

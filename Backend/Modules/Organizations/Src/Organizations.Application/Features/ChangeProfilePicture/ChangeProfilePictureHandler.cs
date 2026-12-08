@@ -1,28 +1,21 @@
 using BuildingBlocks.Application.Contracts;
-using Files.Contracts.Errors;
 using Files.Contracts.Features.CreateUpload;
 using Organizations.Application.Common.Contracts.Persistence;
 using Organizations.Application.Common.Validators;
 
 namespace Organizations.Application.Features.ChangeProfilePicture;
 
-public record ChangeProfilePictureRequest(string Slug, string FileName, string ContentType, long Size);
+public record ChangeProfilePictureRequest(string Slug, string ContentType, long Size);
 
 public class ChangeProfilePictureRequestValidator : AbstractValidator<ChangeProfilePictureRequest>
 {
     public ChangeProfilePictureRequestValidator()
     {
         RuleFor(x => x.Slug)
-            .NotNull()
             .NotEmpty()
             .IsOrganizationSlug();
 
-        RuleFor(x => x.FileName)
-            .NotNull()
-            .NotEmpty();
-
         RuleFor(x => x.ContentType)
-            .NotNull()
             .NotEmpty();
 
         RuleFor(x => x.Size)
@@ -31,12 +24,14 @@ public class ChangeProfilePictureRequestValidator : AbstractValidator<ChangeProf
 }
 
 public union ChangeProfilePictureResponse(
+    SuccessCreateUploadResponse,
     List<ValidationFailure>,
     OrganizationUnauthorizedError,
     OrganizationNotFoundError);
 
 public class ChangeProfilePictureHandler(
-    IHandler<CreateUploadRequest, CreateUploadResponse> fileUploadHandler,
+    IOrganizationUnitOfWork uow,
+    IHandler<CreateUploadSessionRequest, CreateUploadResponse> fileUploadHandler,
     ICurrentUser currentUser,
     IOrganizationRepository orgRepo,
     IValidator<ChangeProfilePictureRequest> validator
@@ -53,18 +48,27 @@ public class ChangeProfilePictureHandler(
 
         if (org.CreatorUserId != currentUser.Id) return new OrganizationUnauthorizedError();
 
-        var fileUploadRequest = new CreateUploadRequest(
+        var fileUploadRequest = new CreateUploadSessionRequest(
             "organization",
             org.Id.ToString(),
             "profile-picture",
-            request.FileName,
             request.ContentType,
             request.Size);
 
-        var createUploadResult = await fileUploadHandler.HandleAsync(fileUploadRequest, ct);
+        var result = await fileUploadHandler.HandleAsync(fileUploadRequest, ct);
 
-        
+        switch (result)
+        {
+            case List<ValidationFailure> f: return f;
 
-        throw new NotImplementedException();
+            case SuccessCreateUploadResponse r:
+                org.PendingFileId = r.FileId;
+                orgRepo.Update(org);
+                await uow.SaveChangesAsync(ct);
+                return r;
+
+            default:
+                throw new InvalidOperationException("Unexpected result from file upload handler");
+        }
     }
 }

@@ -5,6 +5,11 @@ namespace Organizations.Infrastructure.Persistence.Repositories;
 
 public class OrganizationRepository(EfOrganizationDbContext context) : IOrganizationRepository
 {
+    public void Update(Organization organization)
+    {
+        context.Organizations.Update(organization);
+    }
+
     public async Task<bool> SlugExistsAsync(string slug, CancellationToken ct = default)
     {
         return await context.Organizations

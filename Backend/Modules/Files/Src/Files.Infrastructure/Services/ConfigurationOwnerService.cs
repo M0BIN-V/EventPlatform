@@ -13,10 +13,10 @@ public sealed class ConfigurationOwnerService : IOwnerService
         var owners = configuration.GetSection("Files:Owners").Get<List<Owner>>()
                      ?? throw new InvalidOperationException("Configuration section 'Files:Owners' is missing.");
 
-        _owners = owners.ToDictionary(owner => owner.Id, StringComparer.OrdinalIgnoreCase);
+        _owners = owners.ToDictionary(owner => owner.Type, StringComparer.OrdinalIgnoreCase);
     }
 
     public IEnumerable<Owner> GetOwners() => _owners.Values;
 
-    public Owner? GetOwner(string ownerId) => _owners.GetValueOrDefault(ownerId);
+    public Owner? GetOwner(string ownerType) => _owners.GetValueOrDefault(ownerType);
 }
