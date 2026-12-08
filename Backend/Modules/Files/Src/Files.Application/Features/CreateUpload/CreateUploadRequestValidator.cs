@@ -16,11 +16,6 @@ public class CreateUploadRequestValidator : AbstractValidator<CreateUploadSessio
             .NotNull()
             .MaximumLength(256);
 
-        RuleFor(r => r.FileName)
-            .NotEmpty()
-            .NotNull()
-            .MaximumLength(256);
-
         RuleFor(r => r.ContentType)
             .NotEmpty()
             .NotNull()
