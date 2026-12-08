@@ -6,7 +6,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var postgres = builder
     .AddPostgres("event-platform-postgres")
-    .WithImage("postgis/postgis", "latest")
+    .WithImage("postgis/postgis", "17-3.7")
     .WithLifetime(ContainerLifetime.Persistent)
     .WithPgAdmin(config => config
         .WithContainerName("event-platform-pgadmin")

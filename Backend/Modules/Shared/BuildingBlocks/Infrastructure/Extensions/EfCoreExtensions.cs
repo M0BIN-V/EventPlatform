@@ -35,7 +35,10 @@ public static class EfCoreExtensions
         builder.AddNpgsqlDbContext<TDbContext>(
             "event-platform-db",
             null,
-            opt => opt.SetupModuleDbContext<TDbContext>());
+            opt =>
+            {
+                opt.SetupModuleDbContext<TDbContext>();
+            });
 
         return builder;
     }

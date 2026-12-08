@@ -12,14 +12,14 @@ public static class MailPitExtensions
         {
             var smtp = mailpit.GetEndpoint("smtp");
 
-            context.EnvironmentVariables["EmailSettings__SmtpServer"] = smtp.Host;
-            context.EnvironmentVariables["EmailSettings__Port"] = smtp.Property(EndpointProperty.Port);
-            context.EnvironmentVariables["EmailSettings__Username"] = "";
-            context.EnvironmentVariables["EmailSettings__Password"] = "";
-            context.EnvironmentVariables["EmailSettings__EnableSsl"] = "false";
-            context.EnvironmentVariables["EmailSettings__DefaultFromEmail"] = "noreply@eventplatform.local";
-            context.EnvironmentVariables["EmailSettings__DefaultFromName"] = "Event Platform";
-            context.EnvironmentVariables["EmailSettings__Security"] = "Auto";
+            context.EnvironmentVariables["Notification__EmailSettings__SmtpServer"] = smtp.Host;
+            context.EnvironmentVariables["Notification__EmailSettings__Port"] = smtp.Property(EndpointProperty.Port);
+            context.EnvironmentVariables["Notification__EmailSettings__Username"] = "";
+            context.EnvironmentVariables["Notification__EmailSettings__Password"] = "";
+            context.EnvironmentVariables["Notification__EmailSettings__EnableSsl"] = "false";
+            context.EnvironmentVariables["Notification__EmailSettings__DefaultFromEmail"] = "noreply@eventplatform.local";
+            context.EnvironmentVariables["Notification__EmailSettings__DefaultFromName"] = "Event Platform";
+            context.EnvironmentVariables["Notification__EmailSettings__Security"] = "Auto";
         });
     }
 }
