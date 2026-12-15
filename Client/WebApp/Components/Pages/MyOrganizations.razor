@@ -17,78 +17,22 @@
                 <h1 id="organizations-title">My organizations</h1>
                 <p>Organizations you have created.</p>
             </div>
-            <button class="organization-primary" type="button" @onclick="ToggleCreateForm">
-                @(IsCreateFormVisible ? "Cancel" : "Create organization")
+            <button class="organization-primary" type="button" @onclick="OpenCreateForm">
+                <svg class="organization-action-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M8 3.5v9M3.5 8h9" />
+                </svg>
+                <span>Create organization</span>
             </button>
         </header>
 
-        @if (IsCreateFormVisible)
-        {
-            <section class="organizations-create-panel" aria-labelledby="create-organization-title">
-                <h2 id="create-organization-title">Create a new organization</h2>
-                <EditForm Model="@CreateForm" OnValidSubmit="HandleCreateAsync" class="organization-form">
-                    <DataAnnotationsValidator />
-
-                    @if (!string.IsNullOrWhiteSpace(CreateErrorMessage))
-                    {
-                        <div class="organization-error" role="alert">@CreateErrorMessage</div>
-                    }
-
-                    <div class="organization-field">
-                        <label for="organization-name">Organization name</label>
-                        <InputText id="organization-name"
-                                   class="form-control"
-                                   maxlength="256"
-                                   placeholder="Acme Events"
-                                   @bind-Value="CreateForm.Name" />
-                        <ValidationMessage For="@(() => CreateForm.Name)" />
-                    </div>
-
-                    <div class="organization-field">
-                        <label for="organization-slug">Slug</label>
-                        <InputText id="organization-slug"
-                                   class="form-control"
-                                   maxlength="256"
-                                   placeholder="acme-events"
-                                   @bind-Value="CreateForm.Slug" />
-                        <ValidationMessage For="@(() => CreateForm.Slug)" />
-                        <span class="organization-hint">Lowercase letters, numbers, and hyphens only.</span>
-                    </div>
-
-                    <div class="organization-field">
-                        <label for="organization-description">Description <span>(optional)</span></label>
-                        <InputTextArea id="organization-description"
-                                       class="form-control"
-                                       maxlength="500"
-                                       rows="3"
-                                       placeholder="What does this organization do?"
-                                       @bind-Value="CreateForm.Description" />
-                        <ValidationMessage For="@(() => CreateForm.Description)" />
-                    </div>
-
-                    <div class="organizations-form-actions">
-                        <button class="organization-primary" type="submit" disabled="@IsSubmitting">
-                            @if (IsSubmitting)
-                            {
-                                <span class="organization-spinner" aria-hidden="true"></span>
-                                <span>Creating organization...</span>
-                            }
-                            else
-                            {
-                                <span>Create organization</span>
-                            }
-                        </button>
-                        <button class="organization-secondary" type="button" @onclick="CloseCreateForm" disabled="@IsSubmitting">
-                            Cancel
-                        </button>
-                    </div>
-                </EditForm>
-            </section>
-        }
-
         @if (!string.IsNullOrWhiteSpace(SuccessMessage))
         {
-            <div class="organizations-success-message" role="status">@SuccessMessage</div>
+            <div class="organizations-success-message" role="status">
+                <svg class="organization-action-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="m3 8 3.2 3.2L13 4.5" />
+                </svg>
+                <span>@SuccessMessage</span>
+            </div>
         }
 
         @if (IsLoading)
@@ -108,6 +52,10 @@
         else if (Organizations.Count == 0)
         {
             <div class="organizations-empty">
+                <svg class="organization-empty-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                    <path d="M8 40V18l16-10 16 10v22H8Z" />
+                    <path d="M18 40V27h12v13M17 20h.01M24 20h.01M31 20h.01" />
+                </svg>
                 <p>You haven’t created any organizations yet.</p>
             </div>
         }
@@ -126,8 +74,197 @@
                         {
                             <p class="organization-description">@organization.Description</p>
                         }
+                        <div class="organization-card-actions">
+                            <button class="organization-secondary"
+                                    type="button"
+                                    @onclick="() => StartEditing(organization)">
+                                <svg class="organization-action-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                    <path d="M12.5 2.5a2.1 2.1 0 0 1 3 3L6.4 14.6 2 15.5l.9-4.4L12.5 2.5Z" />
+                                    <path d="m11.5 3.5 3 3" />
+                                </svg>
+                                Edit organization
+                            </button>
+                        </div>
                     </article>
                 }
+            </div>
+        }
+
+        @if (IsModalOpen)
+        {
+            <div class="organization-modal-backdrop" role="presentation" @onclick="CloseActiveModal">
+                <section class="organization-modal"
+                         role="dialog"
+                         aria-modal="true"
+                         aria-labelledby="organization-modal-title"
+                         tabindex="-1"
+                         @ref="ModalContainer"
+                         @onclick:stopPropagation="true"
+                         @onkeydown="HandleModalKeyDown">
+                    <header class="organization-modal-header">
+                        <div>
+                            @if (IsCreateFormVisible)
+                            {
+                                <span class="organization-eyebrow">New organization</span>
+                                <h2 id="organization-modal-title">Create a new organization</h2>
+                                <p>Add your organization details below.</p>
+                            }
+                            else
+                            {
+                                <span class="organization-eyebrow">Organization settings</span>
+                                <h2 id="organization-modal-title">Edit organization</h2>
+                                <p>Update your organization details.</p>
+                            }
+                        </div>
+                        <button class="organization-modal-close"
+                                type="button"
+                                aria-label="Close"
+                                @onclick="CloseActiveModal"
+                                disabled="@IsModalSubmitting">
+                            <svg class="organization-action-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                <path d="m4 4 8 8m0-8-8 8" />
+                            </svg>
+                        </button>
+                    </header>
+
+                    @if (IsCreateFormVisible)
+                    {
+                        <EditForm Model="@CreateForm" OnValidSubmit="HandleCreateAsync" class="organization-form">
+                            <DataAnnotationsValidator />
+
+                            @if (!string.IsNullOrWhiteSpace(CreateErrorMessage))
+                            {
+                                <div class="organization-error" role="alert">@CreateErrorMessage</div>
+                            }
+
+                            <div class="organization-field">
+                                <label for="organization-name">Organization name</label>
+                                <InputText id="organization-name"
+                                           class="form-control"
+                                           maxlength="256"
+                                           placeholder="Acme Events"
+                                           @bind-Value="CreateForm.Name" />
+                                <ValidationMessage For="@(() => CreateForm.Name)" />
+                            </div>
+
+                            <div class="organization-field">
+                                <label for="organization-slug">Slug</label>
+                                <InputText id="organization-slug"
+                                           class="form-control"
+                                           maxlength="256"
+                                           placeholder="acme-events"
+                                           @bind-Value="CreateForm.Slug" />
+                                <ValidationMessage For="@(() => CreateForm.Slug)" />
+                                <span class="organization-hint">Lowercase letters, numbers, and hyphens only.</span>
+                            </div>
+
+                            <div class="organization-field">
+                                <label for="organization-description">Description <span>(optional)</span></label>
+                                <InputTextArea id="organization-description"
+                                               class="form-control"
+                                               maxlength="500"
+                                               rows="3"
+                                               placeholder="What does this organization do?"
+                                               @bind-Value="CreateForm.Description" />
+                                <ValidationMessage For="@(() => CreateForm.Description)" />
+                            </div>
+
+                            <div class="organizations-form-actions">
+                                <button class="organization-primary" type="submit" disabled="@IsSubmitting">
+                                    @if (IsSubmitting)
+                                    {
+                                        <span class="organization-spinner" aria-hidden="true"></span>
+                                        <span>Creating organization...</span>
+                                    }
+                                    else
+                                    {
+                                        <svg class="organization-action-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                            <path d="M8 3.5v9M3.5 8h9" />
+                                        </svg>
+                                        <span>Create organization</span>
+                                    }
+                                </button>
+                                <button class="organization-secondary"
+                                        type="button"
+                                        @onclick="CloseActiveModal"
+                                        disabled="@IsSubmitting">
+                                    <svg class="organization-action-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                        <path d="m4 4 8 8m0-8-8 8" />
+                                    </svg>
+                                    Cancel
+                                </button>
+                            </div>
+                        </EditForm>
+                    }
+                    else if (EditingOrganization is { } editingOrganization)
+                    {
+                        <EditForm Model="@EditForm"
+                                  OnValidSubmit="@(() => HandleEditAsync(editingOrganization))"
+                                  class="organization-form">
+                            <DataAnnotationsValidator />
+
+                            @if (!string.IsNullOrWhiteSpace(EditErrorMessage))
+                            {
+                                <div class="organization-error" role="alert">@EditErrorMessage</div>
+                            }
+
+                            <div class="organization-field">
+                                <label for="edit-organization-name">Organization name</label>
+                                <InputText id="edit-organization-name"
+                                           class="form-control"
+                                           maxlength="256"
+                                           @bind-Value="EditForm.Name" />
+                                <ValidationMessage For="@(() => EditForm.Name)" />
+                            </div>
+
+                            <div class="organization-field">
+                                <label for="edit-organization-slug">Slug</label>
+                                <InputText id="edit-organization-slug"
+                                           class="form-control"
+                                           maxlength="256"
+                                           @bind-Value="EditForm.Slug" />
+                                <ValidationMessage For="@(() => EditForm.Slug)" />
+                                <span class="organization-hint">Lowercase letters, numbers, and hyphens only.</span>
+                            </div>
+
+                            <div class="organization-field">
+                                <label for="edit-organization-description">Description <span>(optional)</span></label>
+                                <InputTextArea id="edit-organization-description"
+                                               class="form-control"
+                                               maxlength="500"
+                                               rows="3"
+                                               @bind-Value="EditForm.Description" />
+                                <ValidationMessage For="@(() => EditForm.Description)" />
+                            </div>
+
+                            <div class="organizations-form-actions">
+                                <button class="organization-primary" type="submit" disabled="@IsSavingEdit">
+                                    @if (IsSavingEdit)
+                                    {
+                                        <span class="organization-spinner" aria-hidden="true"></span>
+                                        <span>Saving changes...</span>
+                                    }
+                                    else
+                                    {
+                                        <svg class="organization-action-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                            <path d="m3 8 3.2 3.2L13 4.5" />
+                                        </svg>
+                                        <span>Save changes</span>
+                                    }
+                                </button>
+                                <button class="organization-secondary"
+                                        type="button"
+                                        @onclick="CloseActiveModal"
+                                        disabled="@IsSavingEdit">
+                                    <svg class="organization-action-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                        <path d="m4 4 8 8m0-8-8 8" />
+                                    </svg>
+                                    Cancel
+                                </button>
+                            </div>
+                        </EditForm>
+                    }
+                </section>
             </div>
         }
     </section>
@@ -136,19 +273,45 @@
 @code {
     private List<MyOrganizationSummary> Organizations = [];
     private readonly CreateOrganizationFormModel CreateForm = new();
+    private readonly EditOrganizationFormModel EditForm = new();
     private bool IsLoading;
     private bool IsSubmitting;
+    private bool IsSavingEdit;
     private bool IsCreateFormVisible;
+    private Guid? EditingOrganizationId;
+    private ElementReference ModalContainer;
+    private bool ShouldFocusModal;
     private string? ErrorMessage;
     private string? CreateErrorMessage;
+    private string? EditErrorMessage;
     private string? SuccessMessage;
 
     [SupplyParameterFromQuery(Name = "create")]
     public bool CreateRequested { get; set; }
 
+    private bool IsModalOpen => IsCreateFormVisible || EditingOrganizationId.HasValue;
+    private bool IsModalSubmitting => IsSubmitting || IsSavingEdit;
+    private MyOrganizationSummary? EditingOrganization =>
+        EditingOrganizationId is Guid id
+            ? Organizations.FirstOrDefault(organization => organization.Id == id)
+            : null;
+
     protected override void OnParametersSet()
     {
         IsCreateFormVisible = CreateRequested;
+        if (CreateRequested)
+        {
+            ShouldFocusModal = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (ShouldFocusModal && IsModalOpen)
+        {
+            ShouldFocusModal = false;
+            await ModalContainer.FocusAsync(preventScroll: true);
+        }
     }
 
     protected override async Task OnInitializedAsync()
@@ -162,17 +325,55 @@
         await LoadOrganizationsAsync();
     }
 
-    private void ToggleCreateForm()
+    private void OpenCreateForm()
     {
-        IsCreateFormVisible = !IsCreateFormVisible;
+        IsCreateFormVisible = true;
+        EditingOrganizationId = null;
         CreateErrorMessage = null;
+        EditErrorMessage = null;
         SuccessMessage = null;
+        ShouldFocusModal = true;
     }
 
-    private void CloseCreateForm()
+    private void CloseActiveModal()
     {
+        if (IsModalSubmitting)
+        {
+            return;
+        }
+
+        if (IsCreateFormVisible)
+        {
+            IsCreateFormVisible = false;
+            CreateErrorMessage = null;
+        }
+        else
+        {
+            EditingOrganizationId = null;
+            EditErrorMessage = null;
+        }
+
+        ShouldFocusModal = false;
+    }
+
+    private void HandleModalKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape")
+        {
+            CloseActiveModal();
+        }
+    }
+
+    private void StartEditing(MyOrganizationSummary organization)
+    {
+        EditingOrganizationId = organization.Id;
         IsCreateFormVisible = false;
-        CreateErrorMessage = null;
+        EditForm.Name = organization.Name;
+        EditForm.Slug = organization.Slug;
+        EditForm.Description = organization.Description;
+        EditErrorMessage = null;
+        SuccessMessage = null;
+        ShouldFocusModal = true;
     }
 
     private async Task LoadOrganizationsAsync()
@@ -268,6 +469,72 @@
         finally
         {
             IsSubmitting = false;
+        }
+    }
+
+    private async Task HandleEditAsync(MyOrganizationSummary organization)
+    {
+        if (IsSavingEdit)
+        {
+            return;
+        }
+
+        IsSavingEdit = true;
+        EditErrorMessage = null;
+        SuccessMessage = null;
+
+        try
+        {
+            var request = new EditOrganizationRequest(
+                EditForm.Name.Trim(),
+                EditForm.Slug.Trim(),
+                NormalizeOptional(EditForm.Description) ?? string.Empty);
+            var updatedOrganization = await OrganizationApi.EditAsync(
+                IdentitySession.AccessToken!,
+                organization.Slug,
+                request);
+
+            var organizationIndex = Organizations.FindIndex(item => item.Id == organization.Id);
+            if (organizationIndex >= 0)
+            {
+                Organizations[organizationIndex] = new MyOrganizationSummary
+                {
+                    Id = organization.Id,
+                    Name = updatedOrganization.Name,
+                    Slug = updatedOrganization.Slug,
+                    Description = updatedOrganization.Description
+                };
+            }
+
+            EditingOrganizationId = null;
+            SuccessMessage = $"{updatedOrganization.Name} was updated successfully.";
+        }
+        catch (OrganizationApiException exception)
+        {
+            if (exception.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                IdentitySession.Clear();
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            EditErrorMessage = exception.StatusCode switch
+            {
+                HttpStatusCode.Conflict => "An organization with this slug already exists.",
+                HttpStatusCode.NotFound => "This organization could not be found. Reload the page and try again.",
+                HttpStatusCode.Forbidden => "You don’t have permission to edit this organization.",
+                HttpStatusCode.BadRequest => exception.Message
+                    ?? "Please check the organization details and try again.",
+                _ => "We couldn’t update the organization. Please try again later."
+            };
+        }
+        catch (HttpRequestException)
+        {
+            EditErrorMessage = "Could not connect to the organization service. Check that the API is running.";
+        }
+        finally
+        {
+            IsSavingEdit = false;
         }
     }
 

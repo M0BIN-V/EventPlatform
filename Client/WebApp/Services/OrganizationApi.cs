@@ -48,6 +48,28 @@ public sealed class OrganizationApi(HttpClient httpClient)
         throw await CreateApiExceptionAsync(response, cancellationToken);
     }
 
+    public async Task<EditOrganizationResponseData> EditAsync(
+        string accessToken,
+        string slug,
+        EditOrganizationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        using var message = new HttpRequestMessage(HttpMethod.Put, $"api/organizations/{Uri.EscapeDataString(slug)}");
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        message.Content = JsonContent.Create(request, options: JsonOptions);
+
+        using var response = await httpClient.SendAsync(message, cancellationToken);
+        if (response.IsSuccessStatusCode)
+        {
+            return await response.Content.ReadFromJsonAsync<EditOrganizationResponseData>(
+                       JsonOptions,
+                       cancellationToken)
+                   ?? throw new InvalidOperationException("The edit-organization endpoint returned an empty response.");
+        }
+
+        throw await CreateApiExceptionAsync(response, cancellationToken);
+    }
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     private static async Task<OrganizationApiException> CreateApiExceptionAsync(

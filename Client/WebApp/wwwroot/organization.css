@@ -107,6 +107,18 @@
     text-decoration: none;
 }
 
+.organization-action-icon {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+}
+
 .organization-primary {
     border: 0;
     background: #5969d8;
@@ -201,18 +213,67 @@
     flex-shrink: 0;
 }
 
-.organizations-create-panel {
-    margin-bottom: 1.5rem;
-    padding: clamp(1.1rem, 3vw, 1.5rem);
-    border: 1px solid #2d3a50;
-    border-radius: 12px;
-    background: #0d1524;
+.organization-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: grid;
+    place-items: center;
+    overflow-y: auto;
+    padding: 1rem;
+    background: rgba(3, 8, 18, 0.76);
+    backdrop-filter: blur(5px);
 }
 
-.organizations-create-panel h2 {
-    margin: 0 0 1rem;
+.organization-modal {
+    width: min(100%, 560px);
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid #34425b;
+    border-radius: 18px;
+    background: #111827;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+.organization-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.organization-modal-header h2 {
+    margin: 0.4rem 0;
     color: #edf2f7;
-    font-size: 1.1rem;
+    font-size: clamp(1.25rem, 4vw, 1.6rem);
+}
+
+.organization-modal-header p {
+    margin: 0;
+    color: #9aa8bd;
+}
+
+.organization-modal-close {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid #2d3a50;
+    border-radius: 10px;
+    background: transparent;
+    color: #b4bdff;
+}
+
+.organization-modal-close:hover:not(:disabled) {
+    background: #1b2638;
+}
+
+.organization-modal-close:disabled {
+    cursor: wait;
+    opacity: 0.6;
 }
 
 .organizations-form-actions {
@@ -227,6 +288,9 @@
 }
 
 .organizations-success-message {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
     margin-bottom: 1rem;
     padding: 0.85rem 1rem;
     border: 1px solid #27624d;
@@ -244,11 +308,24 @@
 
 .organizations-empty {
     display: grid;
+    justify-items: center;
+    gap: 0.8rem;
     color: #9aa8bd;
 }
 
 .organizations-empty p {
     margin: 0;
+    text-align: center;
+}
+
+.organization-empty-icon {
+    width: 3rem;
+    height: 3rem;
+    fill: none;
+    stroke: #94a3ff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
 }
 
 .organizations-list {
@@ -263,6 +340,17 @@
     border: 1px solid #2d3a50;
     border-radius: 12px;
     background: #0d1524;
+}
+
+.organization-card-actions {
+    display: flex;
+    margin-top: 1rem;
+}
+
+.organization-card-actions .organization-secondary {
+    width: auto;
+    min-height: 2.5rem;
+    margin-top: 0;
 }
 
 .organization-card-mark {
