@@ -17,6 +17,16 @@ builder.Services.AddHttpClient<IdentityApi>((services, client) =>
 
     client.BaseAddress = baseAddress;
 });
+builder.Services.AddHttpClient<OrganizationApi>((services, client) =>
+{
+    var apiBaseUrl = services.GetRequiredService<IConfiguration>()["Api:BaseUrl"];
+    if (!Uri.TryCreate(apiBaseUrl, UriKind.Absolute, out var baseAddress))
+    {
+        throw new InvalidOperationException("Configure Api:BaseUrl with the Web API base URL.");
+    }
+
+    client.BaseAddress = baseAddress;
+});
 builder.Services.AddScoped<IdentitySession>();
 
 var app = builder.Build();

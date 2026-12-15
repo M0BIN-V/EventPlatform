@@ -1,0 +1,160 @@
+@page "/organizations/create"
+@using System.Net
+@using WebApp.Models.Organizations
+@using WebApp.Services
+@inject OrganizationApi OrganizationApi
+@inject IdentitySession IdentitySession
+@inject NavigationManager Navigation
+
+<PageTitle>Create organization | Event Platform</PageTitle>
+
+<main class="organization-page" lang="en" dir="ltr">
+    <section class="organization-card" aria-labelledby="organization-title">
+        @if (CreatedOrganization is not null)
+        {
+            <div class="organization-success" role="status">
+                <span class="success-icon" aria-hidden="true">✓</span>
+                <h1 id="organization-title">Organization created</h1>
+                <p><strong>@CreatedOrganization.Name</strong> is ready to use.</p>
+                <a class="organization-primary" href="/">Go to home</a>
+                <button class="organization-secondary" type="button" @onclick="ResetForm">
+                    Create another organization
+                </button>
+            </div>
+        }
+        else
+        {
+            <header class="organization-heading">
+                <span class="organization-eyebrow">Organizations</span>
+                <h1 id="organization-title">Create a new organization</h1>
+                <p>Add your organization details. You will become its owner.</p>
+            </header>
+
+            <EditForm Model="@Form" OnValidSubmit="HandleCreateAsync" class="organization-form">
+                <DataAnnotationsValidator />
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="organization-error" role="alert">@ErrorMessage</div>
+                }
+
+                <div class="organization-field">
+                    <label for="organization-name">Organization name</label>
+                    <InputText id="organization-name"
+                               class="form-control"
+                               maxlength="256"
+                               placeholder="Acme Events"
+                               @bind-Value="Form.Name" />
+                    <ValidationMessage For="@(() => Form.Name)" />
+                </div>
+
+                <div class="organization-field">
+                    <label for="organization-slug">Slug</label>
+                    <InputText id="organization-slug"
+                               class="form-control"
+                               maxlength="256"
+                               placeholder="acme-events"
+                               @bind-Value="Form.Slug" />
+                    <ValidationMessage For="@(() => Form.Slug)" />
+                    <span class="organization-hint">Lowercase letters, numbers, and hyphens only.</span>
+                </div>
+
+                <div class="organization-field">
+                    <label for="organization-description">Description <span>(optional)</span></label>
+                    <InputTextArea id="organization-description"
+                                   class="form-control"
+                                   maxlength="500"
+                                   rows="4"
+                                   placeholder="What does this organization do?"
+                                   @bind-Value="Form.Description" />
+                    <ValidationMessage For="@(() => Form.Description)" />
+                </div>
+
+                <button class="organization-primary" type="submit" disabled="@IsSubmitting">
+                    @if (IsSubmitting)
+                    {
+                        <span class="organization-spinner" aria-hidden="true"></span>
+                        <span>Creating organization...</span>
+                    }
+                    else
+                    {
+                        <span>Create organization</span>
+                    }
+                </button>
+            </EditForm>
+        }
+    </section>
+</main>
+
+@code {
+    private readonly CreateOrganizationFormModel Form = new();
+    private CreateOrganizationResponseData? CreatedOrganization;
+    private bool IsSubmitting;
+    private string? ErrorMessage;
+
+    protected override void OnInitialized()
+    {
+        if (!IdentitySession.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/login");
+        }
+    }
+
+    private async Task HandleCreateAsync()
+    {
+        if (IsSubmitting)
+        {
+            return;
+        }
+
+        IsSubmitting = true;
+        ErrorMessage = null;
+
+        try
+        {
+            var accessToken = IdentitySession.AccessToken!;
+            var request = new CreateOrganizationRequest(
+                Form.Name.Trim(),
+                Form.Slug.Trim(),
+                NormalizeOptional(Form.Description));
+
+            CreatedOrganization = await OrganizationApi.CreateAsync(accessToken, request);
+        }
+        catch (OrganizationApiException exception)
+        {
+            ErrorMessage = exception.StatusCode switch
+            {
+                HttpStatusCode.Unauthorized => "Your session expired. Please sign in again.",
+                HttpStatusCode.Conflict => "An organization with this slug already exists.",
+                HttpStatusCode.BadRequest => exception.Message
+                    ?? "Please check the organization details and try again.",
+                _ => "We couldn’t create the organization. Please try again later."
+            };
+
+            if (exception.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                IdentitySession.Clear();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            ErrorMessage = "Could not connect to the organization service. Check that the API is running.";
+        }
+        finally
+        {
+            IsSubmitting = false;
+        }
+    }
+
+    private void ResetForm()
+    {
+        Form.Name = string.Empty;
+        Form.Slug = string.Empty;
+        Form.Description = null;
+        CreatedOrganization = null;
+        ErrorMessage = null;
+    }
+
+    private static string? NormalizeOptional(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}

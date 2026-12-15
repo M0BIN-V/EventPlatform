@@ -1,0 +1,167 @@
+.organization-page {
+    min-height: calc(100vh - 5.5rem);
+    display: grid;
+    place-items: start center;
+    padding: 3rem 1rem;
+    color: #edf2f7;
+}
+
+.organization-card {
+    width: min(100%, 620px);
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    border: 1px solid #283449;
+    border-radius: 18px;
+    background: #111827;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+}
+
+.organization-heading {
+    margin-bottom: 1.5rem;
+}
+
+.organization-eyebrow {
+    color: #94a3ff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.organization-heading h1,
+.organization-success h1 {
+    margin: 0.55rem 0 0.45rem;
+    color: #edf2f7;
+    font-size: clamp(1.5rem, 5vw, 2rem);
+}
+
+.organization-heading p,
+.organization-success p {
+    margin: 0;
+    color: #9aa8bd;
+}
+
+.organization-form {
+    display: grid;
+    gap: 1.1rem;
+}
+
+.organization-field {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.organization-field label {
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    font-weight: 650;
+}
+
+.organization-field label span {
+    color: #8998ad;
+    font-weight: 400;
+}
+
+.organization-field .form-control {
+    min-height: 3.1rem;
+    padding: 0.72rem 0.9rem;
+    border: 1px solid #2d3a50;
+    border-radius: 10px;
+    background: #0d1524;
+    color: #edf2f7;
+}
+
+.organization-field textarea.form-control {
+    resize: vertical;
+}
+
+.organization-field .validation-message,
+.organization-hint {
+    color: #8998ad;
+    font-size: 0.82rem;
+}
+
+.organization-field .validation-message {
+    color: #ff8792;
+}
+
+.organization-error {
+    padding: 0.85rem 1rem;
+    border: 1px solid #7e3540;
+    border-radius: 10px;
+    background: #321a20;
+    color: #ff9aa3;
+}
+
+.organization-primary,
+.organization-secondary {
+    display: inline-flex;
+    min-height: 3.1rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    margin-top: 0.15rem;
+    padding: 0.72rem 1rem;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.organization-primary {
+    border: 0;
+    background: #5969d8;
+    color: white;
+}
+
+.organization-primary:hover:not(:disabled) {
+    background: #4656c4;
+    color: white;
+}
+
+.organization-primary:disabled {
+    cursor: wait;
+    opacity: 0.75;
+}
+
+.organization-secondary {
+    width: 100%;
+    border: 1px solid #2d3a50;
+    background: transparent;
+    color: #b4bdff;
+}
+
+.organization-success {
+    text-align: center;
+}
+
+.organization-success .success-icon {
+    display: inline-grid;
+    width: 3.2rem;
+    height: 3.2rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #17382f;
+    color: #6ee7b7;
+    font-size: 1.5rem;
+}
+
+.organization-success .organization-primary,
+.organization-success .organization-secondary {
+    width: 100%;
+    margin-top: 1.2rem;
+}
+
+.organization-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: organization-spin 700ms linear infinite;
+}
+
+@keyframes organization-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
