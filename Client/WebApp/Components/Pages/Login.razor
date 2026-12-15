@@ -5,6 +5,7 @@
 @using WebApp.Services
 @inject IdentityApi IdentityApi
 @inject IdentitySession IdentitySession
+@inject NavigationManager Navigation
 
 <PageTitle>Sign in | Event Platform</PageTitle>
 
@@ -19,7 +20,7 @@
         {
             <div class="login-success" role="status">
                 <span class="success-icon" aria-hidden="true">✓</span>
-                <h1 id="login-title">You’re signed in</h1>
+                <h1 id="login-title">Your account is active</h1>
                 <p>Your sign-in session is active.</p>
                 <a class="submit-button return-button" href="/">Go to home page</a>
             </div>
@@ -95,8 +96,10 @@
 
         try
         {
-            var tokens = await IdentityApi.LoginAsync(new LoginRequest(Form.Email.Trim(), Form.Password));
-            IdentitySession.SetTokens(tokens);
+            var email = Form.Email.Trim();
+            var tokens = await IdentityApi.LoginAsync(new LoginRequest(email, Form.Password));
+            IdentitySession.SetTokens(tokens, email);
+            Navigation.NavigateTo("/");
         }
         catch (IdentityApiException exception)
         {

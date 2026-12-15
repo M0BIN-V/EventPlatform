@@ -1,0 +1,197 @@
+@using System.Net
+@using WebApp.Models.Identity
+@using WebApp.Services
+@inject IdentityApi IdentityApi
+@inject IdentitySession IdentitySession
+@inject NavigationManager Navigation
+
+<div class="account-status">
+    @if (!IdentitySession.IsAuthenticated)
+    {
+        <a class="account-sign-in" href="/login">Sign in</a>
+        @if (!string.IsNullOrWhiteSpace(ProfileError))
+        {
+            <span class="account-error" role="status">@ProfileError</span>
+        }
+    }
+    else
+    {
+        <div class="account-menu">
+            <button class="account-trigger"
+                    type="button"
+                    aria-label="Open profile menu"
+                    aria-haspopup="true"
+                    aria-expanded="@IsMenuOpen"
+                    @onclick="ToggleMenu">
+                <span class="account-avatar" aria-hidden="true">@Initials</span>
+            </button>
+            @if (IsMenuOpen)
+            {
+                <div class="account-dropdown">
+                    @if (IsLoading)
+                    {
+                        <span class="account-loading" role="status">Loading profile...</span>
+                    }
+                    else
+                    {
+                        <div class="account-details">
+                            <span class="account-name">@DisplayName</span>
+                            @if (!string.IsNullOrWhiteSpace(DisplayEmail))
+                            {
+                                <span class="account-email">@DisplayEmail</span>
+                            }
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(ProfileError))
+                    {
+                        <span class="account-error" role="status">@ProfileError</span>
+                    }
+
+                    <button class="account-logout"
+                            type="button"
+                            disabled="@IsLoggingOut"
+                            @onclick="HandleLogoutAsync">
+                        @(IsLoggingOut ? "Logging out..." : "Log out")
+                    </button>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private CurrentUserProfileResponse? Profile;
+    private bool IsLoading;
+    private bool IsLoggingOut;
+    private bool IsMenuOpen;
+    private string? ProfileError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (IdentitySession.IsAuthenticated)
+        {
+            IsLoading = true;
+            await LoadProfileAsync();
+        }
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        var accessToken = IdentitySession.AccessToken;
+        if (string.IsNullOrEmpty(accessToken))
+        {
+            IsLoading = false;
+            return;
+        }
+
+        try
+        {
+            Profile = await IdentityApi.GetCurrentUserAsync(accessToken);
+        }
+        catch (IdentityApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            IdentitySession.Clear();
+            ProfileError = "Your session expired. Please sign in again.";
+        }
+        catch (IdentityApiException exception)
+        {
+            ProfileError = exception.StatusCode == HttpStatusCode.NotFound
+                ? "Your user profile could not be found."
+                : "Could not load your user profile.";
+        }
+        catch (HttpRequestException)
+        {
+            ProfileError = "Could not connect to the profile service.";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private void ToggleMenu() => IsMenuOpen = !IsMenuOpen;
+
+    private async Task HandleLogoutAsync()
+    {
+        if (IsLoggingOut)
+        {
+            return;
+        }
+
+        IsLoggingOut = true;
+        ProfileError = null;
+
+        try
+        {
+            if (!string.IsNullOrEmpty(IdentitySession.RefreshToken))
+            {
+                await IdentityApi.LogoutAsync(new LogoutRequest(IdentitySession.RefreshToken));
+            }
+
+            IdentitySession.Clear();
+            IsMenuOpen = false;
+            Navigation.NavigateTo("/");
+        }
+        catch (IdentityApiException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            IdentitySession.Clear();
+            IsMenuOpen = false;
+            Navigation.NavigateTo("/");
+        }
+        catch (IdentityApiException)
+        {
+            ProfileError = "Could not log out. Please try again.";
+        }
+        catch (HttpRequestException)
+        {
+            ProfileError = "Could not connect to the sign-out service.";
+        }
+        finally
+        {
+            IsLoggingOut = false;
+        }
+    }
+
+    private string DisplayName
+    {
+        get
+        {
+            var fullName = string.Join(' ', new[] { Profile?.FirstName, Profile?.LastName }
+                .Where(name => !string.IsNullOrWhiteSpace(name)));
+            return string.IsNullOrWhiteSpace(fullName)
+                ? DisplayEmail ?? "Account"
+                : fullName;
+        }
+    }
+
+    private string? DisplayEmail => Profile?.Email ?? IdentitySession.Email;
+
+    private string Initials
+    {
+        get
+        {
+            var firstName = Profile?.FirstName?.Trim();
+            var lastName = Profile?.LastName?.Trim();
+
+            if (!string.IsNullOrEmpty(firstName) && !string.IsNullOrEmpty(lastName))
+            {
+                return string.Concat(FirstCharacter(firstName), FirstCharacter(lastName));
+            }
+
+            var name = !string.IsNullOrEmpty(firstName) ? firstName : lastName;
+            if (!string.IsNullOrEmpty(name))
+            {
+                return FirstTwoCharacters(name);
+            }
+
+            var emailName = DisplayEmail?.Split('@', 2)[0];
+            return string.IsNullOrWhiteSpace(emailName) ? "?" : FirstTwoCharacters(emailName);
+        }
+    }
+
+    private static char FirstCharacter(string value) => char.ToUpperInvariant(value[0]);
+
+    private static string FirstTwoCharacters(string value) =>
+        new(value.Trim().Take(2).Select(char.ToUpperInvariant).ToArray());
+}
