@@ -21,9 +21,13 @@ var mailpit = builder.AddMailPit("event-platform-mailpit")
 var s3AdminPass = builder.AddParameter("s3-adminPass", "admin");
 var s3AdminUser = builder.AddParameter("s3-adminUser", "admin");
 var s3 = builder.AddSeaweedFs("event-platform-s3")
+    .WithLifetime(ContainerLifetime.Persistent)
     .WithDataVolume()
-    .WithSeaweedAdmin(a =>
-        a.WithDataVolume().WithPassword(s3AdminPass).WithUserName(s3AdminUser));
+    .WithSeaweedAdmin(a => a
+        .WithLifetime(ContainerLifetime.Persistent)
+        .WithDataVolume()
+        .WithPassword(s3AdminPass).WithUserName(s3AdminUser)
+        .WithDataVolume().WithPassword(s3AdminPass).WithUserName(s3AdminUser));
 
 var s3Bucket = s3.AddBucket("event-platform-bucket");
 
@@ -36,7 +40,6 @@ var api = builder
     .ConfigureMailSettings(mailpit).WaitFor(s3)
     .WithReference(s3).WaitFor(s3)
     .WaitFor(s3Bucket);
-
 
 
 var identityMigration = api

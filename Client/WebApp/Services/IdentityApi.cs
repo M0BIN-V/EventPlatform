@@ -15,12 +15,28 @@ public sealed class IdentityApi(HttpClient httpClient)
                 ?? throw new InvalidOperationException("The login endpoint returned an empty response.");
         }
 
+        throw await CreateApiExceptionAsync(response, cancellationToken);
+    }
+
+    public async Task RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PostAsJsonAsync("api/identity/register", request, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw await CreateApiExceptionAsync(response, cancellationToken);
+        }
+    }
+
+    private static async Task<IdentityApiException> CreateApiExceptionAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
         var error = await response.Content.ReadFromJsonAsync<ApiErrorPayload>(cancellationToken);
         var message = error?.Message
             ?? error?.Detail
             ?? error?.Errors?.Values.FirstOrDefault()?.FirstOrDefault();
 
-        throw new IdentityApiException(response.StatusCode, message);
+        return new IdentityApiException(response.StatusCode, message);
     }
 
     private sealed class ApiErrorPayload

@@ -1,0 +1,149 @@
+@page "/register"
+@layout LoginLayout
+@using System.Net
+@using WebApp.Models.Identity
+@using WebApp.Services
+@inject IdentityApi IdentityApi
+
+<PageTitle>Create account | Event Platform</PageTitle>
+
+<main class="login-shell" lang="en" dir="ltr">
+    <section class="login-card register-card" aria-labelledby="register-title">
+        <a class="login-brand" href="/" aria-label="Go to home page">
+            <span class="brand-mark" aria-hidden="true">E</span>
+            <span>Event Platform</span>
+        </a>
+
+        @if (IsRegistered)
+        {
+            <div class="login-success" role="status">
+                <span class="success-icon" aria-hidden="true">✓</span>
+                <h1 id="register-title">Account created</h1>
+                <p>Check your inbox and confirm your email address before signing in.</p>
+                <a class="submit-button return-button" href="/login">Go to sign in</a>
+            </div>
+        }
+        else
+        {
+            <header class="login-heading">
+                <span class="eyebrow">Get started</span>
+                <h1 id="register-title">Create your account</h1>
+                <p>Enter your details to join Event Platform.</p>
+            </header>
+
+            <EditForm Model="@Form" OnValidSubmit="HandleRegisterAsync" class="login-form">
+                <DataAnnotationsValidator />
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="login-error" role="alert">@ErrorMessage</div>
+                }
+
+                <div class="name-fields">
+                    <div class="field-group">
+                        <label for="first-name">First name <span>(optional)</span></label>
+                        <InputText id="first-name"
+                                   class="form-control"
+                                   autocomplete="given-name"
+                                   maxlength="50"
+                                   @bind-Value="Form.FirstName" />
+                        <ValidationMessage For="@(() => Form.FirstName)" />
+                    </div>
+
+                    <div class="field-group">
+                        <label for="last-name">Last name <span>(optional)</span></label>
+                        <InputText id="last-name"
+                                   class="form-control"
+                                   autocomplete="family-name"
+                                   maxlength="50"
+                                   @bind-Value="Form.LastName" />
+                        <ValidationMessage For="@(() => Form.LastName)" />
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="email">Email address</label>
+                    <InputText id="email"
+                               class="form-control"
+                               type="email"
+                               autocomplete="email"
+                               inputmode="email"
+                               placeholder="name@example.com"
+                               @bind-Value="Form.Email" />
+                    <ValidationMessage For="@(() => Form.Email)" />
+                </div>
+
+                <div class="field-group">
+                    <label for="password">Password</label>
+                    <InputText id="password"
+                               class="form-control"
+                               type="password"
+                               autocomplete="new-password"
+                               placeholder="At least 6 characters"
+                               @bind-Value="Form.Password" />
+                    <ValidationMessage For="@(() => Form.Password)" />
+                </div>
+
+                <button class="submit-button" type="submit" disabled="@IsSubmitting">
+                    @if (IsSubmitting)
+                    {
+                        <span class="loading-spinner" aria-hidden="true"></span>
+                        <span>Creating account...</span>
+                    }
+                    else
+                    {
+                        <span>Create account</span>
+                    }
+                </button>
+            </EditForm>
+
+            <p class="login-footer">
+                Already have an account? <a class="auth-link" href="/login">Sign in</a>
+            </p>
+        }
+    </section>
+</main>
+
+@code {
+    private readonly RegisterFormModel Form = new();
+    private bool IsSubmitting;
+    private bool IsRegistered;
+    private string? ErrorMessage;
+
+    private async Task HandleRegisterAsync()
+    {
+        IsSubmitting = true;
+        ErrorMessage = null;
+
+        try
+        {
+            await IdentityApi.RegisterAsync(new RegisterRequest(
+                NormalizeOptional(Form.FirstName),
+                NormalizeOptional(Form.LastName),
+                Form.Email.Trim(),
+                Form.Password));
+            IsRegistered = true;
+        }
+        catch (IdentityApiException exception)
+        {
+            ErrorMessage = exception.StatusCode switch
+            {
+                HttpStatusCode.Conflict => "An account with this email address already exists.",
+                HttpStatusCode.BadRequest => exception.Message
+                    ?? "Please check your information and try again.",
+                _ => "We couldn’t create your account. Please try again later."
+            };
+        }
+        catch (HttpRequestException)
+        {
+            ErrorMessage = "Could not connect to the registration service. Check that the API is running.";
+        }
+        finally
+        {
+            IsSubmitting = false;
+        }
+    }
+
+    private static string? NormalizeOptional(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}

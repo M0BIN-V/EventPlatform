@@ -20,6 +20,10 @@
     box-shadow: 0 24px 70px rgba(32, 46, 85, 0.12);
 }
 
+.register-card {
+    width: min(100%, 520px);
+}
+
 .login-brand {
     display: inline-flex;
     align-items: center;
@@ -108,7 +112,7 @@
     box-shadow: 0 0 0 4px rgba(79, 98, 232, 0.12);
 }
 
-.field-group ::deep .validation-message {
+.field-group .validation-message {
     color: #c73c4b;
     font-size: 0.82rem;
 }
@@ -175,6 +179,23 @@
     text-align: center;
 }
 
+.auth-link {
+    color: #4f62e8;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-link:hover {
+    color: #3e50d0;
+    text-decoration: underline;
+}
+
+.name-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
 .login-success {
     padding-top: 2.5rem;
     text-align: center;
@@ -209,5 +230,11 @@
     *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .name-fields {
+        grid-template-columns: 1fr;
     }
 }
