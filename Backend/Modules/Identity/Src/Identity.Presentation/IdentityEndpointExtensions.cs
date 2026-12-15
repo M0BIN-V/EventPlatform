@@ -1,4 +1,5 @@
 using Identity.Application.Features.ConfirmEmail;
+using Identity.Application.Features.GetCurrentUser;
 using Identity.Application.Features.Login;
 using Identity.Application.Features.Logout;
 using Identity.Application.Features.Refresh;
@@ -24,6 +25,21 @@ public static class IdentityEndpointExtensions
             string => Ok(),
             EmailOrConfirmationTokenIsNotValidError error => BadRequest(error),
             List<ValidationFailure> f => f.ToValidationProblem()
+        };
+    }
+
+    private static async Task<Results<
+        Ok<CurrentUserProfileResponse>,
+        NotFound<CurrentUserNotFoundError>>> GetCurrentUser(
+        [FromServices] IHandler<GetCurrentUserRequest, GetCurrentUserResult> handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(new GetCurrentUserRequest(), cancellationToken);
+
+        return result switch
+        {
+            CurrentUserProfileResponse profile => Ok(profile),
+            CurrentUserNotFoundError error => NotFound(error)
         };
     }
 
@@ -93,6 +109,14 @@ public static class IdentityEndpointExtensions
     public static IEndpointRouteBuilder MapIdentityModuleEndpoints(this IEndpointRouteBuilder app)
     {
         var identityGroup = app.MapGroup("/identity").WithTags("Identity");
+
+        identityGroup.MapGet("/me", GetCurrentUser)
+            .RequireAuthorization()
+            .WithName("GetCurrentUser")
+            .WithSummary("Gets the authenticated user's profile.")
+            .WithDescription("Returns the first name, last name, and email of the authenticated user.")
+            .Produces<CurrentUserProfileResponse>(StatusCodes.Status200OK)
+            .Produces<CurrentUserNotFoundError>(StatusCodes.Status404NotFound);
 
         identityGroup.MapPost("/register", Register)
             .WithName("RegisterUser")

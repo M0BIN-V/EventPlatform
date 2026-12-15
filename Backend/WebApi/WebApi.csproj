@@ -41,4 +41,8 @@
         <ProjectReference Include="..\Modules\Organizations\Src\Organizations.Presentation\Organizations.Presentation.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <None Remove="Identity.http" />
+    </ItemGroup>
+
 </Project>
