@@ -8,6 +8,8 @@ public static class WebApplicationExtensions
     {
         public async Task InitializeModulesAsync()
         {
+            if (ProcessHelper.IsDesignTimeProcess()) return;
+
             using var scope = app.Services.CreateScope();
 
             var moduleInitializers = scope.ServiceProvider

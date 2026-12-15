@@ -5,9 +5,7 @@ using Organizations.Presentation;
 using Scalar.AspNetCore;
 using WebApi.Extensions;
 
-var builder = WebApplication.CreateBuilder(args);
-
-builder.AddServiceDefaults();
+var builder = WebApplication.CreateBuilder(args).AddServiceDefaults();
 builder.InstallServices(typeof(Program).Assembly);
 
 var app = builder.Build();
@@ -22,13 +20,23 @@ if (app.Environment.IsDevelopment() || ProcessHelper.IsOpenApiGeneration())
 if (!ProcessHelper.IsDesignTimeProcess()) await app.InitializeModulesAsync();
 
 app.UseHttpsRedirection();
-app.UseAuthentication();
-app.UseAuthorization();
+
+if (!ProcessHelper.IsDesignTimeProcess())
+{
+    app.UseAuthentication();
+    app.UseAuthorization();
+}
 
 app.MapDefaultEndpoints();
 
 var apiGroup = app.MapGroup("/api");
 apiGroup.MapIdentityModuleEndpoints();
 apiGroup.MapOrganizationModuleEndpoints();
+
+if (ProcessHelper.IsOpenApiGeneration())
+{
+    app.Run();
+    return 0;
+}
 
 return await app.RunJasperFxCommands(args);

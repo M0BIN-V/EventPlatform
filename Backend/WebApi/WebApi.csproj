@@ -4,6 +4,11 @@
         <TargetFramework>net11.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
+
+        <!-- Generate OpenAPI documents on build -->
+        <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
+        <OpenApiGenerateDocumentsOnBuild>true</OpenApiGenerateDocumentsOnBuild>
+        <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)</OpenApiDocumentsDirectory>
     </PropertyGroup>
 
     <ItemGroup>
@@ -15,20 +20,15 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <!--        <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.10">-->
-        <!--            <PrivateAssets>all</PrivateAssets>-->
-        <!--            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>-->
-        <!--        </PackageReference>-->
+        <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
         <PackageReference Include="Scalar.AspNetCore" />
         <PackageReference Include="WolverineFx.EntityFrameworkCore" />
         <PackageReference Include="WolverineFx.Postgresql" />
         <PackageReference Include="WolverineFx.RuntimeCompilation" />
     </ItemGroup>
-
-    <!--    <PropertyGroup>-->
-    <!--        <OpenApiGenerateDocumentsEnvironment>Development</OpenApiGenerateDocumentsEnvironment>-->
-    <!--        <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>-->
-    <!--    </PropertyGroup>-->
 
     <ItemGroup>
         <ProjectReference Include="..\..\ServiceDefaults\ServiceDefaults.csproj" />

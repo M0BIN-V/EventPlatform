@@ -20,6 +20,9 @@ public class WolverineInstaller : IServiceInstaller
 {
     public void Install(IHostApplicationBuilder builder)
     {
+        if (ProcessHelper.IsOpenApiGeneration())
+            return;
+
         var webAppBuilder = (WebApplicationBuilder)builder;
 
         webAppBuilder.Host.UseWolverine(opts =>
