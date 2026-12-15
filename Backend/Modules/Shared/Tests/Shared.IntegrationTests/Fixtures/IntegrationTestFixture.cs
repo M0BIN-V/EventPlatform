@@ -1,6 +1,7 @@
 using System.Data.Common;
 using BuildingBlocks.Infrastructure;
 using DotNet.Testcontainers.Containers;
+using Files.Infrastructure.Persistence;
 using Identity.Infrastructure.Persistence.DbContext;
 using MailKit.Security;
 using Microsoft.EntityFrameworkCore;
@@ -60,6 +61,10 @@ public class IntegrationTestFixture : IAsyncLifetime
         var organizationOptions = DbHelpers.ConfigureOptions<EfOrganizationDbContext>(dbConnectionString);
         await using var organization = new EfOrganizationDbContext(organizationOptions);
         await organization.Database.MigrateAsync();
+
+        var filesOptions = DbHelpers.ConfigureOptions<EfFilesDbContext>(dbConnectionString);
+        await using var files = new EfFilesDbContext(filesOptions);
+        await files.Database.MigrateAsync();
 
 
         // Initialize Respawner
