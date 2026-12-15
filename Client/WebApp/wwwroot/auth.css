@@ -5,19 +5,19 @@
     padding: 2rem 1rem;
     background:
         radial-gradient(ellipse at 12% 10%, rgba(80, 107, 255, 0.18), transparent 35%),
-        radial-gradient(ellipse at 92% 88%, rgba(32, 190, 160, 0.12), transparent 34%),
-        #f4f6fb;
-    color: #172033;
+        radial-gradient(ellipse at 92% 88%, rgba(32, 190, 160, 0.10), transparent 34%),
+        #0b1120;
+    color: #edf2f7;
     font-family: "Segoe UI", Arial, sans-serif;
 }
 
 .login-card {
     width: min(100%, 440px);
     padding: clamp(2rem, 7vw, 3rem);
-    border: 1px solid rgba(226, 231, 241, 0.9);
+    border: 1px solid #283449;
     border-radius: 24px;
-    background: rgba(255, 255, 255, 0.96);
-    box-shadow: 0 24px 70px rgba(32, 46, 85, 0.12);
+    background: rgba(17, 24, 39, 0.96);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
 }
 
 .register-card {
@@ -28,7 +28,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.7rem;
-    color: #18213a;
+    color: #edf2f7;
     font-size: 1rem;
     font-weight: 750;
     text-decoration: none;
@@ -59,7 +59,7 @@
 .login-heading h1,
 .login-success h1 {
     margin: 0.65rem 0 0.55rem;
-    color: #172033;
+    color: #edf2f7;
     font-size: clamp(1.45rem, 5vw, 1.8rem);
     font-weight: 750;
     letter-spacing: -0.04em;
@@ -68,7 +68,7 @@
 .login-heading p,
 .login-success p {
     margin: 0;
-    color: #6b7488;
+    color: #9aa8bd;
     font-size: 0.95rem;
     line-height: 1.8;
 }
@@ -84,7 +84,7 @@
 }
 
 .field-group label {
-    color: #30394f;
+    color: #cbd5e1;
     font-size: 0.9rem;
     font-weight: 650;
 }
@@ -92,37 +92,37 @@
 .field-group .form-control {
     min-height: 3.2rem;
     padding: 0.75rem 0.9rem;
-    border: 1px solid #dfe4ee;
+    border: 1px solid #2d3a50;
     border-radius: 11px;
-    background: #fbfcfe;
-    color: #172033;
+    background: #111827;
+    color: #edf2f7;
     direction: ltr;
     text-align: left;
 }
 
 .field-group .form-control::placeholder {
-    color: #a0a8b7;
+    color: #7e8ba1;
     direction: ltr;
     text-align: left;
 }
 
 .field-group .form-control:focus {
-    border-color: #6879f2;
-    background: white;
+    border-color: #7c8cff;
+    background: #151f31;
     box-shadow: 0 0 0 4px rgba(79, 98, 232, 0.12);
 }
 
 .field-group .validation-message {
-    color: #c73c4b;
+    color: #ff8792;
     font-size: 0.82rem;
 }
 
 .login-error {
     padding: 0.85rem 1rem;
-    border: 1px solid #f3c7cc;
+    border: 1px solid #7e3540;
     border-radius: 10px;
-    background: #fff3f4;
-    color: #a92c3b;
+    background: #321a20;
+    color: #ff9aa3;
     font-size: 0.9rem;
     line-height: 1.7;
 }
@@ -137,7 +137,7 @@
     padding: 0.75rem 1rem;
     border: 0;
     border-radius: 11px;
-    background: #4f62e8;
+    background: #5969d8;
     color: white;
     font: inherit;
     font-size: 0.95rem;
@@ -148,7 +148,7 @@
 
 .submit-button:hover:not(:disabled) {
     transform: translateY(-1px);
-    background: #3e50d0;
+    background: #4656c4;
     color: white;
 }
 
@@ -174,19 +174,19 @@
 
 .login-footer {
     margin: 1.5rem 0 0;
-    color: #8991a2;
+    color: #8998ad;
     font-size: 0.8rem;
     text-align: center;
 }
 
 .auth-link {
-    color: #4f62e8;
+    color: #94a3ff;
     font-weight: 700;
     text-decoration: none;
 }
 
 .auth-link:hover {
-    color: #3e50d0;
+    color: #b4bdff;
     text-decoration: underline;
 }
 
@@ -207,8 +207,8 @@
     height: 3.2rem;
     place-items: center;
     border-radius: 50%;
-    background: #e7f8f2;
-    color: #168963;
+    background: #17382f;
+    color: #6ee7b7;
     font-size: 1.5rem;
     font-weight: 700;
 }
