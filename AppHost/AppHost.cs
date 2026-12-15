@@ -37,24 +37,40 @@ var api = builder
     .WithReference(s3).WaitFor(s3)
     .WaitFor(s3Bucket);
 
+
+
 var identityMigration = api
-    .AddEFMigrations("identity-module-migrations",
+    .AddEFMigrations(
+        "identity-module-migrations",
         "Identity.Infrastructure.Persistence.DbContext.EfIdentityDbContext")
+    .WithMigrationsProject(
+        "../Backend/Modules/Identity/Src/Identity.Infrastructure/Identity.Infrastructure.csproj")
     .RunDatabaseUpdateOnStart()
-    .WithReference(database).WaitFor(database)
-    .WaitFor(mailpit);
+    .WithReference(database)
+    .WaitFor(database);
 
 
 var organizationMigration = api
     .AddEFMigrations(
         "organization-module-migrations",
         "Organizations.Infrastructure.Persistence.DbContext.EfOrganizationDbContext")
+    .WithMigrationsProject(
+        "../Backend/Modules/Organizations/Src/Organizations.Infrastructure/Organizations.Infrastructure.csproj")
     .RunDatabaseUpdateOnStart()
-    .WithReference(database).WaitFor(database)
-    .WaitFor(mailpit);
+    .WithReference(database)
+    .WaitFor(database);
+
 
 api.WaitForCompletion(identityMigration)
     .WaitForCompletion(organizationMigration);
+
+api.WaitForCompletion(identityMigration)
+    .WaitForCompletion(organizationMigration);
+
+builder.AddDotnetProject("event-platform-webapp", "../Client/WebApp/WebApp.csproj")
+    .WithReference(api)
+    .WithEnvironment("Api__BaseUrl", "https+http://event-platform-api")
+    .WaitFor(api);
 
 
 builder.Build().Run();
