@@ -8,6 +8,25 @@ namespace WebApp.Services;
 
 public sealed class OrganizationApi(HttpClient httpClient)
 {
+    public async Task<GetMyOrganizationsResponse> GetMineAsync(
+        string accessToken,
+        CancellationToken cancellationToken = default)
+    {
+        using var message = new HttpRequestMessage(HttpMethod.Get, "api/organizations/mine");
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+        using var response = await httpClient.SendAsync(message, cancellationToken);
+        if (response.IsSuccessStatusCode)
+        {
+            return await response.Content.ReadFromJsonAsync<GetMyOrganizationsResponse>(
+                       JsonOptions,
+                       cancellationToken)
+                   ?? throw new InvalidOperationException("The get-my-organizations endpoint returned an empty response.");
+        }
+
+        throw await CreateApiExceptionAsync(response, cancellationToken);
+    }
+
     public async Task<CreateOrganizationResponseData> CreateAsync(
         string accessToken,
         CreateOrganizationRequest request,

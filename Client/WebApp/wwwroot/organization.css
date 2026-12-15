@@ -160,6 +160,157 @@
     animation: organization-spin 700ms linear infinite;
 }
 
+.organizations-page {
+    min-height: calc(100vh - 5.5rem);
+    display: grid;
+    place-items: start center;
+    padding: 3rem 1rem;
+    color: #edf2f7;
+}
+
+.organizations-card {
+    width: min(100%, 960px);
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    border: 1px solid #283449;
+    border-radius: 18px;
+    background: #111827;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+}
+
+.organizations-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.organizations-heading h1 {
+    margin: 0.55rem 0 0.45rem;
+    color: #edf2f7;
+    font-size: clamp(1.5rem, 5vw, 2rem);
+}
+
+.organizations-heading p {
+    margin: 0;
+    color: #9aa8bd;
+}
+
+.organizations-heading .organization-primary,
+.organizations-form-actions .organization-primary {
+    flex-shrink: 0;
+}
+
+.organizations-create-panel {
+    margin-bottom: 1.5rem;
+    padding: clamp(1.1rem, 3vw, 1.5rem);
+    border: 1px solid #2d3a50;
+    border-radius: 12px;
+    background: #0d1524;
+}
+
+.organizations-create-panel h2 {
+    margin: 0 0 1rem;
+    color: #edf2f7;
+    font-size: 1.1rem;
+}
+
+.organizations-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.organizations-form-actions .organization-secondary {
+    width: auto;
+    margin-top: 0.15rem;
+}
+
+.organizations-success-message {
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #27624d;
+    border-radius: 10px;
+    background: #17382f;
+    color: #a7f3d0;
+}
+
+.organizations-loading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #9aa8bd;
+}
+
+.organizations-empty {
+    display: grid;
+    color: #9aa8bd;
+}
+
+.organizations-empty p {
+    margin: 0;
+}
+
+.organizations-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 1rem;
+}
+
+.organization-list-item {
+    min-height: 180px;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid #2d3a50;
+    border-radius: 12px;
+    background: #0d1524;
+}
+
+.organization-card-mark {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    margin-bottom: 1rem;
+    border-radius: 10px;
+    background: #27346b;
+    color: #c7d2fe;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.organization-list-item h2 {
+    margin: 0;
+    color: #edf2f7;
+    font-size: 1.1rem;
+}
+
+.organization-slug {
+    margin: 0.35rem 0 0;
+    color: #b4bdff;
+    font-size: 0.88rem;
+}
+
+.organization-description {
+    margin: 0.75rem 0 0;
+    color: #9aa8bd;
+    white-space: pre-wrap;
+}
+
+.organizations-retry {
+    margin-top: 1.2rem;
+}
+
+@media (max-width: 520px) {
+    .organizations-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .organizations-heading .organization-primary {
+        width: 100%;
+    }
+}
+
 @keyframes organization-spin {
     to {
         transform: rotate(360deg);

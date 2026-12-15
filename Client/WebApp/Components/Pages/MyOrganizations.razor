@@ -1,0 +1,276 @@
+@page "/organizations"
+@using Microsoft.AspNetCore.Components
+@using System.Net
+@using WebApp.Models.Organizations
+@using WebApp.Services
+@inject OrganizationApi OrganizationApi
+@inject IdentitySession IdentitySession
+@inject NavigationManager Navigation
+
+<PageTitle>My organizations | Event Platform</PageTitle>
+
+<main class="organizations-page" lang="en" dir="ltr">
+    <section class="organizations-card" aria-labelledby="organizations-title">
+        <header class="organizations-heading">
+            <div>
+                <span class="organization-eyebrow">Organizations</span>
+                <h1 id="organizations-title">My organizations</h1>
+                <p>Organizations you have created.</p>
+            </div>
+            <button class="organization-primary" type="button" @onclick="ToggleCreateForm">
+                @(IsCreateFormVisible ? "Cancel" : "Create organization")
+            </button>
+        </header>
+
+        @if (IsCreateFormVisible)
+        {
+            <section class="organizations-create-panel" aria-labelledby="create-organization-title">
+                <h2 id="create-organization-title">Create a new organization</h2>
+                <EditForm Model="@CreateForm" OnValidSubmit="HandleCreateAsync" class="organization-form">
+                    <DataAnnotationsValidator />
+
+                    @if (!string.IsNullOrWhiteSpace(CreateErrorMessage))
+                    {
+                        <div class="organization-error" role="alert">@CreateErrorMessage</div>
+                    }
+
+                    <div class="organization-field">
+                        <label for="organization-name">Organization name</label>
+                        <InputText id="organization-name"
+                                   class="form-control"
+                                   maxlength="256"
+                                   placeholder="Acme Events"
+                                   @bind-Value="CreateForm.Name" />
+                        <ValidationMessage For="@(() => CreateForm.Name)" />
+                    </div>
+
+                    <div class="organization-field">
+                        <label for="organization-slug">Slug</label>
+                        <InputText id="organization-slug"
+                                   class="form-control"
+                                   maxlength="256"
+                                   placeholder="acme-events"
+                                   @bind-Value="CreateForm.Slug" />
+                        <ValidationMessage For="@(() => CreateForm.Slug)" />
+                        <span class="organization-hint">Lowercase letters, numbers, and hyphens only.</span>
+                    </div>
+
+                    <div class="organization-field">
+                        <label for="organization-description">Description <span>(optional)</span></label>
+                        <InputTextArea id="organization-description"
+                                       class="form-control"
+                                       maxlength="500"
+                                       rows="3"
+                                       placeholder="What does this organization do?"
+                                       @bind-Value="CreateForm.Description" />
+                        <ValidationMessage For="@(() => CreateForm.Description)" />
+                    </div>
+
+                    <div class="organizations-form-actions">
+                        <button class="organization-primary" type="submit" disabled="@IsSubmitting">
+                            @if (IsSubmitting)
+                            {
+                                <span class="organization-spinner" aria-hidden="true"></span>
+                                <span>Creating organization...</span>
+                            }
+                            else
+                            {
+                                <span>Create organization</span>
+                            }
+                        </button>
+                        <button class="organization-secondary" type="button" @onclick="CloseCreateForm" disabled="@IsSubmitting">
+                            Cancel
+                        </button>
+                    </div>
+                </EditForm>
+            </section>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+        {
+            <div class="organizations-success-message" role="status">@SuccessMessage</div>
+        }
+
+        @if (IsLoading)
+        {
+            <div class="organizations-loading" role="status">
+                <span class="organization-spinner" aria-hidden="true"></span>
+                <span>Loading your organizations...</span>
+            </div>
+        }
+        else if (!string.IsNullOrWhiteSpace(ErrorMessage))
+        {
+            <div class="organization-error" role="alert">@ErrorMessage</div>
+            <button class="organization-primary organizations-retry" type="button" @onclick="LoadOrganizationsAsync">
+                Try again
+            </button>
+        }
+        else if (Organizations.Count == 0)
+        {
+            <div class="organizations-empty">
+                <p>You haven’t created any organizations yet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="organizations-list">
+                @foreach (var organization in Organizations)
+                {
+                    <article class="organization-list-item">
+                        <div class="organization-card-mark" aria-hidden="true">
+                            @(string.IsNullOrEmpty(organization.Name) ? "?" : organization.Name[..1].ToUpperInvariant())
+                        </div>
+                        <h2>@organization.Name</h2>
+                        <p class="organization-slug">@organization.Slug</p>
+                        @if (!string.IsNullOrWhiteSpace(organization.Description))
+                        {
+                            <p class="organization-description">@organization.Description</p>
+                        }
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</main>
+
+@code {
+    private List<MyOrganizationSummary> Organizations = [];
+    private readonly CreateOrganizationFormModel CreateForm = new();
+    private bool IsLoading;
+    private bool IsSubmitting;
+    private bool IsCreateFormVisible;
+    private string? ErrorMessage;
+    private string? CreateErrorMessage;
+    private string? SuccessMessage;
+
+    [SupplyParameterFromQuery(Name = "create")]
+    public bool CreateRequested { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        IsCreateFormVisible = CreateRequested;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!IdentitySession.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        await LoadOrganizationsAsync();
+    }
+
+    private void ToggleCreateForm()
+    {
+        IsCreateFormVisible = !IsCreateFormVisible;
+        CreateErrorMessage = null;
+        SuccessMessage = null;
+    }
+
+    private void CloseCreateForm()
+    {
+        IsCreateFormVisible = false;
+        CreateErrorMessage = null;
+    }
+
+    private async Task LoadOrganizationsAsync()
+    {
+        if (IsLoading)
+        {
+            return;
+        }
+
+        IsLoading = true;
+        ErrorMessage = null;
+
+        try
+        {
+            var response = await OrganizationApi.GetMineAsync(IdentitySession.AccessToken!);
+            Organizations = response.Organizations;
+        }
+        catch (OrganizationApiException exception)
+        {
+            if (exception.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                IdentitySession.Clear();
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            ErrorMessage = "We couldn’t load your organizations. Please try again.";
+        }
+        catch (HttpRequestException)
+        {
+            ErrorMessage = "Could not connect to the organization service. Check that the API is running.";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task HandleCreateAsync()
+    {
+        if (IsSubmitting)
+        {
+            return;
+        }
+
+        IsSubmitting = true;
+        CreateErrorMessage = null;
+        SuccessMessage = null;
+
+        try
+        {
+            var request = new CreateOrganizationRequest(
+                CreateForm.Name.Trim(),
+                CreateForm.Slug.Trim(),
+                NormalizeOptional(CreateForm.Description));
+            var createdOrganization = await OrganizationApi.CreateAsync(IdentitySession.AccessToken!, request);
+
+            Organizations.Insert(0, new MyOrganizationSummary
+            {
+                Id = createdOrganization.Id,
+                Name = createdOrganization.Name,
+                Slug = createdOrganization.Slug,
+                Description = request.Description
+            });
+
+            CreateForm.Name = string.Empty;
+            CreateForm.Slug = string.Empty;
+            CreateForm.Description = null;
+            IsCreateFormVisible = false;
+            SuccessMessage = $"{createdOrganization.Name} was created successfully.";
+        }
+        catch (OrganizationApiException exception)
+        {
+            if (exception.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                IdentitySession.Clear();
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            CreateErrorMessage = exception.StatusCode switch
+            {
+                HttpStatusCode.Conflict => "An organization with this slug already exists.",
+                HttpStatusCode.BadRequest => exception.Message
+                    ?? "Please check the organization details and try again.",
+                _ => "We couldn’t create the organization. Please try again later."
+            };
+        }
+        catch (HttpRequestException)
+        {
+            CreateErrorMessage = "Could not connect to the organization service. Check that the API is running.";
+        }
+        finally
+        {
+            IsSubmitting = false;
+        }
+    }
+
+    private static string? NormalizeOptional(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}
