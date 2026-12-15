@@ -9,12 +9,12 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1"/>
-        <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1"/>
-        <PackageReference Include="Aspire.Hosting.EntityFrameworkCore" Version="17.0.1-preview.1.26602.2"/>
-        <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.1"/>
-        <PackageReference Include="AWSSDK.S3" Version="4.1.4" />
-        <PackageReference Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="17.0.0"/>
-        <PackageReference Include="JasperFx.Aspire" Version="3.22.0" />
+        <PackageReference Include="Aspire.Hosting.AppHost" />
+        <PackageReference Include="Aspire.Hosting.Dotnet" />
+        <PackageReference Include="Aspire.Hosting.EntityFrameworkCore" />
+        <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+        <PackageReference Include="AWSSDK.S3" />
+        <PackageReference Include="CommunityToolkit.Aspire.Hosting.MailPit" />
+        <PackageReference Include="JasperFx.Aspire" />
     </ItemGroup>
 </Project>

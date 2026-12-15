@@ -16,7 +16,7 @@ partial class EfOrganizationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207151805_Initial";
+    public override string LastMigrationId => "20261215132825_Initial";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -46,11 +46,19 @@ partial class EfOrganizationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(500)")
                     .HasColumnName("description");
 
+                b.Property<Guid?>("FileId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("fileId");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)")
                     .HasColumnName("name");
+
+                b.Property<Guid?>("PendingFileId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("pendingFileId");
 
                 b.Property<string>("Slug")
                     .IsRequired()

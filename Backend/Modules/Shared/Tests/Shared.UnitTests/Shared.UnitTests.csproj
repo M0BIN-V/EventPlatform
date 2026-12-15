@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net11.0</TargetFramework>
@@ -7,12 +7,12 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="FluentValidation" Version="12.2.0" />
-        <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
-        <PackageReference Include="NSubstitute" Version="6.2.0" />
-        <PackageReference Include="OneOf" Version="3.0.271" />
-        <PackageReference Include="Shouldly" Version="4.3.0" />
-        <PackageReference Include="xunit.extensibility.core" Version="2.9.3" />
+        <PackageReference Include="FluentValidation" />
+        <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+        <PackageReference Include="NSubstitute" />
+        <PackageReference Include="OneOf" />
+        <PackageReference Include="Shouldly" />
+        <PackageReference Include="xunit.extensibility.core" />
     </ItemGroup>
 
     <ItemGroup>

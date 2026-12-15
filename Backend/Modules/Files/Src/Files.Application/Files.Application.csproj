@@ -6,11 +6,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="FluentValidation" Version="12.2.0"/>
+        <PackageReference Include="FluentValidation" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\..\Shared\BuildingBlocks\BuildingBlocks.csproj"/>
-        <ProjectReference Include="..\Files.Domain\Files.Domain.csproj"/>
+        <ProjectReference Include="..\..\..\Shared\BuildingBlocks\BuildingBlocks.csproj" />
+        <ProjectReference Include="..\Files.Domain\Files.Domain.csproj" />
     </ItemGroup>
 </Project>

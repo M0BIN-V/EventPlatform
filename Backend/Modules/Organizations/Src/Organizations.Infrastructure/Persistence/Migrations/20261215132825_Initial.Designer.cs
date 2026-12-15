@@ -12,8 +12,8 @@ using Organizations.Infrastructure.Persistence.DbContext;
 namespace Organizations.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(EfOrganizationDbContext))]
-[Migration("20261207151805_Initial")]
-partial class _20261207151805_Initial
+[Migration("20261215132825_Initial")]
+partial class _20261215132825_Initial
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -44,11 +44,19 @@ partial class _20261207151805_Initial
                     .HasColumnType("character varying(500)")
                     .HasColumnName("description");
 
+                b.Property<Guid?>("FileId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("fileId");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)")
                     .HasColumnName("name");
+
+                b.Property<Guid?>("PendingFileId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("pendingFileId");
 
                 b.Property<string>("Slug")
                     .IsRequired()

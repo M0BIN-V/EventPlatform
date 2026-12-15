@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Organizations.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261207151805_Initial : Migration
+public partial class _20261215132825_Initial : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -20,6 +20,8 @@ public partial class _20261207151805_Initial : Migration
             columns: table => new
             {
                 id = table.Column<Guid>(type: "uuid", nullable: false),
+                fileId = table.Column<Guid>(type: "uuid", nullable: true),
+                pendingFileId = table.Column<Guid>(type: "uuid", nullable: true),
                 name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
                 slug = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
                 description = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
