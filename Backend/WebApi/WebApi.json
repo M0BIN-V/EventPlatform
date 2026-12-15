@@ -277,6 +277,28 @@
         }
       }
     },
+    "/api/organizations/mine": {
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Gets the organizations created by the current user.",
+        "description": "Returns the organizations created by the authenticated user.",
+        "operationId": "GetMyOrganizations",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMyOrganizationsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/organizations": {
       "post": {
         "tags": [
@@ -597,6 +619,20 @@
           }
         }
       },
+      "GetMyOrganizationsResponse": {
+        "required": [
+          "organizations"
+        ],
+        "type": "object",
+        "properties": {
+          "organizations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyOrganizationSummary"
+            }
+          }
+        }
+      },
       "HttpValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -704,6 +740,33 @@
         "properties": {
           "message": {
             "type": "string"
+          }
+        }
+      },
+      "MyOrganizationSummary": {
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

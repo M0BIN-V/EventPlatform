@@ -32,4 +32,12 @@ public class OrganizationRepository(EfOrganizationDbContext context) : IOrganiza
         return await context.Organizations
             .FirstOrDefaultAsync(x => x.Slug == slug.ToLowerInvariant(), ct);
     }
+
+    public async Task<List<Organization>> GetCreatedByUserAsync(string creatorUserId, CancellationToken ct = default)
+    {
+        return await context.Organizations
+            .AsNoTracking()
+            .Where(x => x.CreatorUserId == creatorUserId)
+            .ToListAsync(ct);
+    }
 }

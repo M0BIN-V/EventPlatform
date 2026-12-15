@@ -9,4 +9,5 @@ public interface IOrganizationRepository
     Task AddAsync(Organization organization, CancellationToken ct = default);
     Task<Organization?> GetByIdAsync(Guid id, CancellationToken ct = default);
     Task<Organization?> GetBySlugAsync(string slug, CancellationToken ct = default);
+    Task<List<Organization>> GetCreatedByUserAsync(string creatorUserId, CancellationToken ct = default);
 }

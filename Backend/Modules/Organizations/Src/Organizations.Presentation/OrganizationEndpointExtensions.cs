@@ -5,6 +5,7 @@ using FluentValidation.Results;
 using Organizations.Application.Features.ChangeProfilePicture;
 using Organizations.Application.Features.CreateOrganization;
 using Organizations.Application.Features.EditOrganization;
+using Organizations.Application.Features.GetMyOrganizations;
 using ApplicationEditOrganizationRequest = Organizations.Application.Features.EditOrganization.EditOrganizationRequest;
 
 namespace Organizations.Presentation;
@@ -84,11 +85,25 @@ public static class OrganizationEndpointExtensions
         };
     }
 
+    private static async Task<Ok<GetMyOrganizationsResponse>> GetMyOrganizations(
+        [FromServices] IHandler<GetMyOrganizationsRequest, GetMyOrganizationsResponse> handler,
+        CancellationToken ct)
+    {
+        var response = await handler.HandleAsync(new GetMyOrganizationsRequest(), ct);
+        return Ok(response);
+    }
+
     public static IEndpointRouteBuilder MapOrganizationModuleEndpoints(this IEndpointRouteBuilder app)
     {
         var orgGroup = app.MapGroup("/organizations")
             .WithTags("Organizations")
             .RequireAuthorization();
+
+        orgGroup.MapGet("/mine", GetMyOrganizations)
+            .RequireAuthorization()
+            .WithName("GetMyOrganizations")
+            .WithSummary("Gets the organizations created by the current user.")
+            .WithDescription("Returns the organizations created by the authenticated user.");
 
         orgGroup.MapPost("", CreateOrganization)
             .WithName("CreateOrganization")
