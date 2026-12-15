@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using BuildingBlocks.Application;
+using Files.Contracts.Features.CreateUpload;
 using FluentValidation.Results;
 using Organizations.Application.Features.ChangeProfilePicture;
 using Organizations.Application.Features.CreateOrganization;
@@ -60,6 +61,29 @@ public static class OrganizationEndpointExtensions
         };
     }
 
+    private static async Task<Results<
+            Ok<SuccessCreateUploadResponse>,
+            ValidationProblem,
+            NotFound<OrganizationNotFoundError>,
+            ForbidHttpResult>>
+        ChangeProfilePicture(
+            [FromServices] IHandler<ChangeProfilePictureRequest, ChangeProfilePictureResponse> handler,
+            [FromRoute] string slug,
+            [FromBody] ChangeProfilePictureRequestBody requestBody)
+    {
+        var request = new ChangeProfilePictureRequest(slug, requestBody.ContentType, requestBody.Size);
+
+        var result = await handler.HandleAsync(request);
+
+        return result switch
+        {
+            SuccessCreateUploadResponse d => Ok(d),
+            OrganizationNotFoundError e => NotFound(e),
+            OrganizationUnauthorizedError => Forbid(),
+            List<ValidationFailure> f => f.ToValidationProblem()
+        };
+    }
+
     public static IEndpointRouteBuilder MapOrganizationModuleEndpoints(this IEndpointRouteBuilder app)
     {
         var orgGroup = app.MapGroup("/organizations")
@@ -78,8 +102,16 @@ public static class OrganizationEndpointExtensions
             .WithDescription("Edits an existing organization. Only the organization owner can edit it.")
             .RequireAuthorization();
 
+        orgGroup.MapPost("{slug}/profile-picture", ChangeProfilePicture)
+            .WithName("ChangeOrganizationProfilePicture")
+            .WithSummary("Creates an organization profile picture upload session.")
+            .WithDescription("Creates a presigned upload session for the organization profile picture.")
+            .RequireAuthorization();
+
         return app;
     }
 
     public record EditOrganizationRequest(string NewName, string NewSlug, string NewDescription);
+
+    public record ChangeProfilePictureRequestBody(string ContentType, long Size);
 }
