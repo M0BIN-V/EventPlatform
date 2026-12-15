@@ -1,0 +1,118 @@
+@page "/login"
+@layout LoginLayout
+@using System.Net
+@using WebApp.Models.Identity
+@using WebApp.Services
+@inject IdentityApi IdentityApi
+@inject IdentitySession IdentitySession
+
+<PageTitle>Sign in | Event Platform</PageTitle>
+
+<main class="login-shell" lang="en" dir="ltr">
+    <section class="login-card" aria-labelledby="login-title">
+        <a class="login-brand" href="/" aria-label="Go to home page">
+            <span class="brand-mark" aria-hidden="true">E</span>
+            <span>Event Platform</span>
+        </a>
+
+        @if (IdentitySession.IsAuthenticated)
+        {
+            <div class="login-success" role="status">
+                <span class="success-icon" aria-hidden="true">✓</span>
+                <h1 id="login-title">You’re signed in</h1>
+                <p>Your sign-in session is active.</p>
+                <a class="submit-button return-button" href="/">Go to home page</a>
+            </div>
+        }
+        else
+        {
+            <header class="login-heading">
+                <span class="eyebrow">Welcome back</span>
+                <h1 id="login-title">Sign in to your account</h1>
+                <p>Enter your account details to continue.</p>
+            </header>
+
+            <EditForm Model="@Form" OnValidSubmit="HandleLoginAsync" class="login-form">
+                <DataAnnotationsValidator />
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="login-error" role="alert">@ErrorMessage</div>
+                }
+
+                <div class="field-group">
+                    <label for="email">Email address</label>
+                    <InputText id="email"
+                               class="form-control"
+                               type="email"
+                               autocomplete="username"
+                               inputmode="email"
+                               placeholder="name@example.com"
+                               @bind-Value="Form.Email" />
+                    <ValidationMessage For="@(() => Form.Email)" />
+                </div>
+
+                <div class="field-group">
+                    <label for="password">Password</label>
+                    <InputText id="password"
+                               class="form-control"
+                               type="password"
+                               autocomplete="current-password"
+                               placeholder="At least 6 characters"
+                               @bind-Value="Form.Password" />
+                    <ValidationMessage For="@(() => Form.Password)" />
+                </div>
+
+                <button class="submit-button" type="submit" disabled="@IsSubmitting">
+                    @if (IsSubmitting)
+                    {
+                        <span class="loading-spinner" aria-hidden="true"></span>
+                        <span>Signing in...</span>
+                    }
+                    else
+                    {
+                        <span>Sign in</span>
+                    }
+                </button>
+            </EditForm>
+
+            <p class="login-footer">Secure sign-in to your account</p>
+        }
+    </section>
+</main>
+
+@code {
+    private readonly LoginFormModel Form = new();
+    private bool IsSubmitting;
+    private string? ErrorMessage;
+
+    private async Task HandleLoginAsync()
+    {
+        IsSubmitting = true;
+        ErrorMessage = null;
+
+        try
+        {
+            var tokens = await IdentityApi.LoginAsync(new LoginRequest(Form.Email.Trim(), Form.Password));
+            IdentitySession.SetTokens(tokens);
+        }
+        catch (IdentityApiException exception)
+        {
+            ErrorMessage = exception.StatusCode switch
+            {
+                HttpStatusCode.BadRequest => "The email or password is incorrect.",
+                HttpStatusCode.NotFound => "No account was found with this email address.",
+                HttpStatusCode.Forbidden => "Please verify your email address before signing in.",
+                _ => "Sign-in failed. Please try again later."
+            };
+        }
+        catch (HttpRequestException)
+        {
+            ErrorMessage = "Could not connect to the sign-in service. Check that the API is running.";
+        }
+        finally
+        {
+            IsSubmitting = false;
+        }
+    }
+}
