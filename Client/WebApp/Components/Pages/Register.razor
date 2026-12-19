@@ -7,100 +7,144 @@
 
 <PageTitle>Create account | Event Platform</PageTitle>
 
-<main class="login-shell" lang="en" dir="ltr">
-    <section class="login-card register-card" aria-labelledby="register-title">
-        <a class="login-brand" href="/" aria-label="Go to home page">
-            <span class="brand-mark" aria-hidden="true">E</span>
-            <span>Event Platform</span>
+<main class="register-shell" lang="en" dir="ltr">
+    <section class="register-brand-panel" aria-label="Event Platform">
+        <a class="register-brand" href="/" aria-label="Go to home page">
+            <span class="register-brand-mark" aria-hidden="true">E</span>
+            <span>EventPlatform</span>
         </a>
 
-        @if (IsRegistered)
-        {
-            <div class="login-success" role="status">
-                <span class="success-icon" aria-hidden="true">✓</span>
-                <h1 id="register-title">Account created</h1>
-                <p>Check your inbox and confirm your email address before signing in.</p>
-                <a class="submit-button return-button" href="/login">Go to sign in</a>
-            </div>
-        }
-        else
-        {
-            <header class="login-heading">
-                <span class="eyebrow">Get started</span>
-                <h1 id="register-title">Create your account</h1>
-                <p>Enter your details to join Event Platform.</p>
-            </header>
-
-            <EditForm Model="@Form" OnValidSubmit="HandleRegisterAsync" class="login-form">
-                <DataAnnotationsValidator />
-
-                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
-                {
-                    <div class="login-error" role="alert">@ErrorMessage</div>
-                }
-
-                <div class="name-fields">
-                    <div class="field-group">
-                        <label for="first-name">First name <span>(optional)</span></label>
-                        <InputText id="first-name"
-                                   class="form-control"
-                                   autocomplete="given-name"
-                                   maxlength="50"
-                                   @bind-Value="Form.FirstName" />
-                        <ValidationMessage For="@(() => Form.FirstName)" />
-                    </div>
-
-                    <div class="field-group">
-                        <label for="last-name">Last name <span>(optional)</span></label>
-                        <InputText id="last-name"
-                                   class="form-control"
-                                   autocomplete="family-name"
-                                   maxlength="50"
-                                   @bind-Value="Form.LastName" />
-                        <ValidationMessage For="@(() => Form.LastName)" />
-                    </div>
-                </div>
-
-                <div class="field-group">
-                    <label for="email">Email address</label>
-                    <InputText id="email"
-                               class="form-control"
-                               type="email"
-                               autocomplete="email"
-                               inputmode="email"
-                               placeholder="name@example.com"
-                               @bind-Value="Form.Email" />
-                    <ValidationMessage For="@(() => Form.Email)" />
-                </div>
-
-                <div class="field-group">
-                    <label for="password">Password</label>
-                    <InputText id="password"
-                               class="form-control"
-                               type="password"
-                               autocomplete="new-password"
-                               placeholder="At least 6 characters"
-                               @bind-Value="Form.Password" />
-                    <ValidationMessage For="@(() => Form.Password)" />
-                </div>
-
-                <button class="submit-button" type="submit" disabled="@IsSubmitting">
-                    @if (IsSubmitting)
-                    {
-                        <span class="loading-spinner" aria-hidden="true"></span>
-                        <span>Creating account...</span>
-                    }
-                    else
-                    {
-                        <span>Create account</span>
-                    }
-                </button>
-            </EditForm>
-
-            <p class="login-footer">
-                Already have an account? <a class="auth-link" href="/login">Sign in</a>
+        <div class="register-introduction">
+            <span class="register-kicker">ONE ACCOUNT. EVERY EVENT.</span>
+            <h1>Your events.<br />Your experiences.</h1>
+            <p>
+                Join events you love, keep your tickets in one place, or create and manage events
+                of your own - all with one EventPlatform account.
             </p>
-        }
+            <div class="register-benefits" aria-label="EventPlatform benefits">
+                <span>◎ Discover &amp; join events</span>
+                <span>✦ Create events</span>
+                <span>▣ Keep tickets together</span>
+            </div>
+        </div>
+
+        <p class="register-audience">FOR ATTENDEES · FOR ORGANIZERS</p>
+    </section>
+
+    <section class="register-form-panel">
+        <a class="register-brand register-form-brand" href="/" aria-label="Go to home page">
+            <span class="register-brand-mark" aria-hidden="true">E</span>
+            <span>EventPlatform</span>
+        </a>
+
+        <a class="register-brand register-mobile-brand" href="/" aria-label="Go to home page">
+            <span class="register-brand-mark" aria-hidden="true">E</span>
+            <span>EventPlatform</span>
+        </a>
+
+        <div class="register-card">
+            @if (IsRegistered)
+            {
+                <div class="register-success" role="status">
+                    <span class="register-success-icon" aria-hidden="true">✓</span>
+                    <h1 id="register-title">Account created</h1>
+                    <p>Check your inbox and confirm your email address before signing in.</p>
+                    <a class="register-submit register-return" href="/login">Go to sign in</a>
+                </div>
+            }
+            else
+            {
+                <header class="register-heading">
+                    <h1 id="register-title">Create your account</h1>
+                    <p>One account for discovering events, managing tickets, and hosting events of your own.</p>
+                </header>
+
+                <EditForm Model="@Form" OnValidSubmit="HandleRegisterAsync" class="register-form">
+                    <DataAnnotationsValidator />
+
+                    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                    {
+                        <div class="register-error" role="alert">@ErrorMessage</div>
+                    }
+
+                    <div class="register-name-fields">
+                        <div class="register-field">
+                            <label for="first-name">First name</label>
+                            <InputText id="first-name"
+                                       class="register-input"
+                                       autocomplete="given-name"
+                                       maxlength="50"
+                                       placeholder="Your first name"
+                                       @bind-Value="Form.FirstName" />
+                            <ValidationMessage For="@(() => Form.FirstName)" />
+                        </div>
+
+                        <div class="register-field">
+                            <label for="last-name">Last name (optional)</label>
+                            <InputText id="last-name"
+                                       class="register-input"
+                                       autocomplete="family-name"
+                                       maxlength="50"
+                                       placeholder="Your last name"
+                                       @bind-Value="Form.LastName" />
+                            <ValidationMessage For="@(() => Form.LastName)" />
+                        </div>
+                    </div>
+
+                    <div class="register-field">
+                        <label for="email">Email address</label>
+                        <InputText id="email"
+                                   class="register-input"
+                                   type="email"
+                                   autocomplete="email"
+                                   inputmode="email"
+                                   placeholder="you@example.com"
+                                   @bind-Value="Form.Email" />
+                        <ValidationMessage For="@(() => Form.Email)" />
+                    </div>
+
+                    <div class="register-field">
+                        <label for="password">Password</label>
+                        <InputText id="password"
+                                   class="register-input"
+                                   type="password"
+                                   autocomplete="new-password"
+                                   placeholder="••••••••"
+                                   @bind-Value="Form.Password" />
+                        <ValidationMessage For="@(() => Form.Password)" />
+                    </div>
+
+                    <p class="register-password-note">
+                        Use at least 6 characters. You can add or change your name later.
+                    </p>
+
+                    <button class="register-submit" type="submit" disabled="@IsSubmitting">
+                        @if (IsSubmitting)
+                        {
+                            <span class="register-spinner" aria-hidden="true"></span>
+                            <span>Creating account...</span>
+                        }
+                        else
+                        {
+                            <span>Create account</span>
+                        }
+                    </button>
+
+                    <div class="register-verification-note">
+                        <span aria-hidden="true">✉</span>
+                        <span>We'll send a verification link to your inbox.</span>
+                    </div>
+                </EditForm>
+
+                <p class="register-footer">
+                    Already have an account? <a href="/login">Sign in</a>
+                </p>
+            }
+        </div>
+
+        <p class="register-legal">
+            By continuing, you agree to our Terms of Service and Privacy Policy.
+        </p>
     </section>
 </main>
 
@@ -131,7 +175,7 @@
                 HttpStatusCode.Conflict => "An account with this email address already exists.",
                 HttpStatusCode.BadRequest => exception.Message
                     ?? "Please check your information and try again.",
-                _ => "We couldn’t create your account. Please try again later."
+                _ => "We couldn't create your account. Please try again later."
             };
         }
         catch (HttpRequestException)
