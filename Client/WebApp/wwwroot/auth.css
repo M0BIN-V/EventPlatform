@@ -780,6 +780,49 @@
     gap: 16px;
 }
 
+.email-verified-card {
+    display: grid;
+    gap: 20px;
+}
+
+.email-verified-status {
+    color: #69d5ff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.email-verified-card h1 {
+    margin: 0;
+    color: #f7f9fc;
+    font-size: 30px;
+    font-weight: 780;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+}
+
+.email-verified-card p {
+    margin: 0;
+    color: #9ca9ba;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.email-verified-submit {
+    display: inline-flex;
+    min-height: 50px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 14px 24px;
+    border-radius: 11px;
+    background: #69d5ff;
+    color: #081018;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
 .register-footer {
     margin: 18px 0 0;
     color: #8995a8;

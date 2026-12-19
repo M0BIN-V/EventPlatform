@@ -22,7 +22,11 @@ public class RegisterHandlerUnitTests : HandlerTest<RegisterHandler, RegisterReq
 
         _userManager = _userManagerBuilder.Create();
 
-        _emailConfirmationOptions.Value.Returns(new EmailConfirmationOptions { ConfirmationUrl = "frontend-url" });
+        _emailConfirmationOptions.Value.Returns(new EmailConfirmationOptions
+        {
+            ConfirmationPath = "confirmation-path",
+            WebAppBaseUrl = "webapp-url"
+        });
 
         Handler = new RegisterHandler(
             _publisher,

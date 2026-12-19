@@ -13,6 +13,7 @@ public class WebApiFactory(string databaseConnectionString, EmailOptions emailOp
     {
         Environment.SetEnvironmentVariable("ConnectionStrings:event-platform-db", databaseConnectionString);
         Environment.SetEnvironmentVariable("ConnectionStrings:event-platform-s3", s3ConnectionString);
+        Environment.SetEnvironmentVariable("Auth__EmailConfirmationOptions__WebAppBaseUrl","http://this-is-my-webapp");
         builder.ConfigureServices(s => s.AddSingleton(Options.Create(emailOptions)));
     }
 }

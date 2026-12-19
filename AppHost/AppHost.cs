@@ -31,18 +31,18 @@ var s3 = builder.AddSeaweedFs("event-platform-s3")
 
 var s3Bucket = s3.AddBucket("event-platform-bucket");
 
-var api = builder
+var webApi = builder
     .AddDotnetProject("event-platform-api", "../Backend/WebApi/WebApi.csproj")
     .WithJasperFxCommands(opts => { opts.IncludeMutatingCommands = true; })
     .WithHttpHealthCheck("/health")
     .WithReference(database).WaitFor(database)
     .WithReference(mailpit).WaitFor(mailpit)
-    .ConfigureMailSettings(mailpit).WaitFor(s3)
+    .ConfigureMailSettings(mailpit)
     .WithReference(s3).WaitFor(s3)
     .WaitFor(s3Bucket);
 
 
-var identityMigration = api
+var identityMigration = webApi
     .AddEFMigrations(
         "identity-module-migrations",
         "Identity.Infrastructure.Persistence.DbContext.EfIdentityDbContext")
@@ -53,7 +53,7 @@ var identityMigration = api
     .WaitFor(database);
 
 
-var organizationMigration = api
+var organizationMigration = webApi
     .AddEFMigrations(
         "organization-module-migrations",
         "Organizations.Infrastructure.Persistence.DbContext.EfOrganizationDbContext")
@@ -64,16 +64,21 @@ var organizationMigration = api
     .WaitFor(database);
 
 
-api.WaitForCompletion(identityMigration)
+webApi.WaitForCompletion(identityMigration)
     .WaitForCompletion(organizationMigration);
 
-api.WaitForCompletion(identityMigration)
+webApi.WaitForCompletion(identityMigration)
     .WaitForCompletion(organizationMigration);
 
-builder.AddDotnetProject("event-platform-webapp", "../Client/WebApp/WebApp.csproj")
-    .WithReference(api)
-    .WithEnvironment("Api__BaseUrl", "https+http://event-platform-api")
-    .WaitFor(api);
+var webApp =builder.AddDotnetProject("event-platform-webapp", "../Client/WebApp/WebApp.csproj")
+    .WithReference(webApi)
+    .WithEnvironment("Api__BaseUrl", "https+http://event-platform-api");
+
+
+webApi
+    .WithReference(webApp)
+    .WithEnvironment("Auth__EmailConfirmationOptions__WebAppBaseUrl", webApp.GetEndpoint("http"));
+
 
 
 builder.Build().Run();

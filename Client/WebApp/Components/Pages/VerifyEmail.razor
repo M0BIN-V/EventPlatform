@@ -3,6 +3,7 @@
 @using Microsoft.AspNetCore.Components
 @using WebApp.Services
 @inject IdentityApi IdentityApi
+@inject NavigationManager Navigation
 
 <PageTitle>Verify email | Event Platform</PageTitle>
 
@@ -42,16 +43,7 @@
         </a>
 
         <div class="register-card verify-email-card">
-            @if (ConfirmationCompleted)
-            {
-                <div class="verify-email-success" role="status">
-                    <div class="verify-email-icon verify-email-icon-success" aria-hidden="true">✓</div>
-                    <h1>Email verified</h1>
-                    <p>Your EventPlatform account is ready. You can sign in now.</p>
-                    <a class="verify-email-sign-in-button" href="/login">Sign in</a>
-                </div>
-            }
-            else if (ConfirmationFailed)
+            @if (ConfirmationFailed)
             {
                 <header class="verify-email-heading">
                     <h1>We couldn't verify your email</h1>
@@ -98,7 +90,6 @@
     [SupplyParameterFromQuery(Name = "token")]
     private string? Token { get; set; }
 
-    private bool ConfirmationCompleted;
     private bool ConfirmationFailed;
     private string ConfirmationError = "The verification link is invalid or has expired.";
 
@@ -115,7 +106,7 @@
         try
         {
             await IdentityApi.ConfirmEmailAsync(Email.Trim(), Token);
-            ConfirmationCompleted = true;
+            Navigation.NavigateTo("/email-verified", replace: true);
         }
         catch (IdentityApiException exception)
         {

@@ -57,7 +57,8 @@ public class RegisterHandler(
 
         var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(emailConfirmationToken));
 
-        var confirmationUrl = $"{options.Value.ConfirmationUrl}?email={user.Email}&token={encodedToken}";
+        var email = Uri.EscapeDataString(user.Email!);
+        var confirmationUrl = $"{options.Value.ConfirmationUrl}?email={email}&token={encodedToken}";
 
         return confirmationUrl;
     }
