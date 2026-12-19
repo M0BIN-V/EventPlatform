@@ -1,0 +1,132 @@
+@page "/verify-email"
+@layout LoginLayout
+@using Microsoft.AspNetCore.Components
+@using WebApp.Services
+@inject IdentityApi IdentityApi
+
+<PageTitle>Verify email | Event Platform</PageTitle>
+
+<main class="register-shell verify-email-shell" lang="en" dir="ltr">
+    <section class="register-brand-panel" aria-label="Event Platform">
+        <a class="register-brand" href="/" aria-label="Go to home page">
+            <span class="register-brand-mark" aria-hidden="true">E</span>
+            <span>EventPlatform</span>
+        </a>
+
+        <div class="register-introduction">
+            <span class="register-kicker">ONE ACCOUNT. EVERY EVENT.</span>
+            <h1>Your events.<br />Your experiences.</h1>
+            <p>
+                Join events you love, keep your tickets in one place, or create and manage events
+                of your own - all with one EventPlatform account.
+            </p>
+            <div class="register-benefits" aria-label="EventPlatform benefits">
+                <span>◎ Discover &amp; join events</span>
+                <span>✦ Create events</span>
+                <span>▣ Keep tickets together</span>
+            </div>
+        </div>
+
+        <p class="register-audience">FOR ATTENDEES · FOR ORGANIZERS</p>
+    </section>
+
+    <section class="register-form-panel verify-email-form-panel">
+        <a class="register-brand register-form-brand" href="/" aria-label="Go to home page">
+            <span class="register-brand-mark" aria-hidden="true">E</span>
+            <span>EventPlatform</span>
+        </a>
+
+        <a class="register-brand register-mobile-brand" href="/" aria-label="Go to home page">
+            <span class="register-brand-mark" aria-hidden="true">E</span>
+            <span>EventPlatform</span>
+        </a>
+
+        <div class="register-card verify-email-card">
+            @if (ConfirmationCompleted)
+            {
+                <div class="verify-email-success" role="status">
+                    <div class="verify-email-icon verify-email-icon-success" aria-hidden="true">✓</div>
+                    <h1>Email verified</h1>
+                    <p>Your EventPlatform account is ready. You can sign in now.</p>
+                    <a class="verify-email-sign-in-button" href="/login">Sign in</a>
+                </div>
+            }
+            else if (ConfirmationFailed)
+            {
+                <header class="verify-email-heading">
+                    <h1>We couldn't verify your email</h1>
+                    <p>@ConfirmationError</p>
+                </header>
+                <a class="verify-email-sign-in-button" href="/login">Back to sign in</a>
+            }
+            else
+            {
+                <header class="verify-email-heading">
+                    <h1>Check your inbox</h1>
+                    <p>Verify your email address to activate your EventPlatform account.</p>
+                </header>
+
+                <div class="verify-email-icon" aria-hidden="true">✉</div>
+
+                <p class="verify-email-sent">We've sent a verification link to</p>
+                <p class="verify-email-address">@DisplayedEmail</p>
+                <p class="verify-email-description">
+                    Once verified, you can use this account both to attend events and to create or manage events.
+                    No separate organizer account is needed.
+                </p>
+
+                <div class="verify-email-help">
+                    Check your spam folder, or make sure the email address is correct.
+                </div>
+
+                <p class="verify-email-footer">
+                    Already verified? <a href="/login">Sign in</a>
+                </p>
+            }
+        </div>
+
+        <p class="register-legal">
+            By continuing, you agree to our Terms of Service and Privacy Policy.
+        </p>
+    </section>
+</main>
+
+@code {
+    [SupplyParameterFromQuery(Name = "email")]
+    private string? Email { get; set; }
+
+    [SupplyParameterFromQuery(Name = "token")]
+    private string? Token { get; set; }
+
+    private bool ConfirmationCompleted;
+    private bool ConfirmationFailed;
+    private string ConfirmationError = "The verification link is invalid or has expired.";
+
+    private string DisplayedEmail =>
+        string.IsNullOrWhiteSpace(Email) ? "you@example.com" : Email.Trim();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Token))
+        {
+            return;
+        }
+
+        try
+        {
+            await IdentityApi.ConfirmEmailAsync(Email.Trim(), Token);
+            ConfirmationCompleted = true;
+        }
+        catch (IdentityApiException exception)
+        {
+            ConfirmationFailed = true;
+            ConfirmationError = exception.Message
+                ?? "The verification link is invalid or has expired.";
+        }
+        catch (HttpRequestException)
+        {
+            ConfirmationFailed = true;
+            ConfirmationError = "Could not connect to the verification service.";
+        }
+    }
+}

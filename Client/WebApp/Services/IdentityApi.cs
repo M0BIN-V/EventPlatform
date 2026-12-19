@@ -46,6 +46,16 @@ public sealed class IdentityApi(HttpClient httpClient)
         }
     }
 
+    public async Task ConfirmEmailAsync(string email, string token, CancellationToken cancellationToken = default)
+    {
+        var query = $"api/identity/confirm-email?email={Uri.EscapeDataString(email)}&token={Uri.EscapeDataString(token)}";
+        using var response = await httpClient.GetAsync(query, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw await CreateApiExceptionAsync(response, cancellationToken);
+        }
+    }
+
     public async Task LogoutAsync(LogoutRequest request, CancellationToken cancellationToken = default)
     {
         using var response = await httpClient.PostAsJsonAsync("api/identity/logout", request, cancellationToken);
