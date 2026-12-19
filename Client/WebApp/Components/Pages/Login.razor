@@ -9,78 +9,119 @@
 
 <PageTitle>Sign in | Event Platform</PageTitle>
 
-<main class="login-shell" lang="en" dir="ltr">
-    <section class="login-card" aria-labelledby="login-title">
-        <a class="login-brand" href="/" aria-label="Go to home page">
-            <span class="brand-mark" aria-hidden="true">E</span>
-            <span>Event Platform</span>
+<main class="register-shell login-shell-framer" lang="en" dir="ltr">
+    <section class="register-brand-panel" aria-label="Event Platform">
+        <a class="register-brand" href="/" aria-label="Go to home page">
+            <span class="register-brand-mark" aria-hidden="true">E</span>
+            <span>EventPlatform</span>
         </a>
 
-        @if (IdentitySession.IsAuthenticated)
-        {
-            <div class="login-success" role="status">
-                <span class="success-icon" aria-hidden="true">✓</span>
-                <h1 id="login-title">Your account is active</h1>
-                <p>Your sign-in session is active.</p>
-                <a class="submit-button return-button" href="/">Go to home page</a>
-            </div>
-        }
-        else
-        {
-            <header class="login-heading">
-                <span class="eyebrow">Welcome back</span>
-                <h1 id="login-title">Sign in to your account</h1>
-                <p>Enter your account details to continue.</p>
-            </header>
-
-            <EditForm Model="@Form" OnValidSubmit="HandleLoginAsync" class="login-form">
-                <DataAnnotationsValidator />
-
-                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
-                {
-                    <div class="login-error" role="alert">@ErrorMessage</div>
-                }
-
-                <div class="field-group">
-                    <label for="email">Email address</label>
-                    <InputText id="email"
-                               class="form-control"
-                               type="email"
-                               autocomplete="username"
-                               inputmode="email"
-                               placeholder="name@example.com"
-                               @bind-Value="Form.Email" />
-                    <ValidationMessage For="@(() => Form.Email)" />
-                </div>
-
-                <div class="field-group">
-                    <label for="password">Password</label>
-                    <InputText id="password"
-                               class="form-control"
-                               type="password"
-                               autocomplete="current-password"
-                               placeholder="At least 6 characters"
-                               @bind-Value="Form.Password" />
-                    <ValidationMessage For="@(() => Form.Password)" />
-                </div>
-
-                <button class="submit-button" type="submit" disabled="@IsSubmitting">
-                    @if (IsSubmitting)
-                    {
-                        <span class="loading-spinner" aria-hidden="true"></span>
-                        <span>Signing in...</span>
-                    }
-                    else
-                    {
-                        <span>Sign in</span>
-                    }
-                </button>
-            </EditForm>
-
-            <p class="login-footer">
-                Don’t have an account? <a class="auth-link" href="/register">Create one</a>
+        <div class="register-introduction">
+            <span class="register-kicker">ONE ACCOUNT. EVERY EVENT.</span>
+            <h1>Your events.<br />Your experiences.</h1>
+            <p>
+                Join events you love, keep your tickets in one place, or create and manage events
+                of your own - all with one EventPlatform account.
             </p>
-        }
+            <div class="register-benefits" aria-label="EventPlatform benefits">
+                <span>◎ Discover &amp; join events</span>
+                <span>✦ Create events</span>
+                <span>▣ Keep tickets together</span>
+            </div>
+        </div>
+
+        <p class="register-audience">FOR ATTENDEES · FOR ORGANIZERS</p>
+    </section>
+
+    <section class="register-form-panel login-form-panel">
+        <a class="register-brand register-form-brand" href="/" aria-label="Go to home page">
+            <span class="register-brand-mark" aria-hidden="true">E</span>
+            <span>EventPlatform</span>
+        </a>
+
+        <a class="register-brand register-mobile-brand" href="/" aria-label="Go to home page">
+            <span class="register-brand-mark" aria-hidden="true">E</span>
+            <span>EventPlatform</span>
+        </a>
+
+        <div class="register-card login-card-framer">
+            @if (IdentitySession.IsAuthenticated)
+            {
+                <div class="login-active-success" role="status">
+                    <span class="verify-email-icon verify-email-icon-success" aria-hidden="true">✓</span>
+                    <h1>Your account is active</h1>
+                    <p>Your sign-in session is active.</p>
+                    <a class="login-submit" href="/">Go to home page</a>
+                </div>
+            }
+            else
+            {
+                <header class="login-heading-framer">
+                    <h1>Welcome back</h1>
+                    <p>Sign in to find your tickets, manage your events, or continue where you left off.</p>
+                </header>
+
+                <EditForm Model="@Form" OnValidSubmit="HandleLoginAsync" class="login-form-framer">
+                    <DataAnnotationsValidator />
+
+                    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                    {
+                        <div class="login-error-framer" role="alert">@ErrorMessage</div>
+                    }
+
+                    <div class="login-field">
+                        <label for="email">Email address</label>
+                        <InputText id="email"
+                                   class="login-input"
+                                   type="email"
+                                   autocomplete="username"
+                                   inputmode="email"
+                                   placeholder="you@example.com"
+                                   @bind-Value="Form.Email" />
+                        <ValidationMessage For="@(() => Form.Email)" />
+                    </div>
+
+                    <div class="login-field">
+                        <label for="password">Password</label>
+                        <InputText id="password"
+                                   class="login-input"
+                                   type="password"
+                                   autocomplete="current-password"
+                                   placeholder="••••••••"
+                                   @bind-Value="Form.Password" />
+                        <ValidationMessage For="@(() => Form.Password)" />
+                    </div>
+
+                    <div class="login-options">
+                        <label class="login-remember">
+                            <InputCheckbox @bind-Value="Form.RememberMe" />
+                            <span>Remember me</span>
+                        </label>
+                        <span class="login-forgot">Forgot password?</span>
+                    </div>
+
+                    <button class="login-submit" type="submit" disabled="@IsSubmitting">
+                        @if (IsSubmitting)
+                        {
+                            <span class="register-spinner" aria-hidden="true"></span>
+                            <span>Signing in...</span>
+                        }
+                        else
+                        {
+                            <span>Sign in</span>
+                        }
+                    </button>
+                </EditForm>
+
+                <p class="login-footer-framer">
+                    New to EventPlatform? <a href="/register">Create an account</a>
+                </p>
+            }
+        </div>
+
+        <p class="register-legal">
+            By continuing, you agree to our Terms of Service and Privacy Policy.
+        </p>
     </section>
 </main>
 
