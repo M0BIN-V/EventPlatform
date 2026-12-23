@@ -24,7 +24,7 @@ public class S3StorageService(
             BucketName = options.Value.Bucket,
             Key = key,
             Verb = HttpVerb.PUT,
-            Expires = expiresAtUtc.DateTime,
+            Expires = expiresAtUtc.UtcDateTime,
             ContentType = contentType,
             Headers =
             {
